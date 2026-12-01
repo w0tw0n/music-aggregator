@@ -310,6 +310,7 @@ function syncYouTubeProgress(){
 }
 function stopYouTubeProgress(){if(ytProgressTimer){clearTimeout(ytProgressTimer);ytProgressTimer=null;}}
 
+if(window.YT&&window.YT.Player){ytApiReady=true;initYouTubePlayer();}
 function setPlayerVolume(v){
  playerVolume=Math.max(0,Math.min(1,Number(v)));playerMuted=playerVolume===0;
  audio.volume=playerVolume;audio.muted=playerMuted;
@@ -625,6 +626,7 @@ function playTrack(id){
  const t=[...currentResults,...favorites,...listeningHistory.map(h=>h.track),...playlists.flatMap(p=>p.tracks),...playQueue].find(x=>x.id===id);
  if(!t)return;
  currentTrack=t;
+ $('progressControl').value=0;$('elapsedTime').textContent='0:00';$('durationTime').textContent='0:00';
  if(queueIndex<0)queueIndex=playQueue.findIndex(x=>x.id===id);
  audio.pause();audio.volume=playerVolume;audio.muted=playerMuted;
  stopYouTubeProgress();
@@ -673,7 +675,7 @@ function playTrack(id){
   $('playerStatus').textContent='A CARREGAR...';
   audio.play().then(()=>$('playerStatus').textContent='A REPRODUZIR').catch(()=>$('playerStatus').textContent='ERRO DE REPRODUÇÃO');
  }else{
-  youtubeFrame.classList.remove('youtube-visible');
+  youtubeFrame.classList.remove('youtube-visible');youtubeFrame.classList.add('hidden');soundcloudFrame.classList.add('hidden');
   $('playerStatus').textContent='FONTE SEM LEITOR';
  }
  if(!$('statsPage').classList.contains('hidden'))renderStats();

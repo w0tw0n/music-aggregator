@@ -283,6 +283,7 @@ function showFavorites(){
  if(!favorites.length){
   results.innerHTML='<div class="empty">Your favorites will appear here.</div>';
   return;
+  
  }
  const saved=favorites.map(f=>({...f.track,source:f.source,id:f.id}));
  renderTracks(saved);

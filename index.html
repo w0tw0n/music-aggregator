@@ -114,6 +114,58 @@ button:hover{filter:brightness(1.12)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* SONORA — home sections: sharp artwork and clearer card hierarchy */
+#homeSections{display:flex;flex-direction:column;gap:0}
+#homeSections>.sectionhead{margin:24px 0 13px;padding:0 2px}
+#homeSections>.sectionhead h2{font-size:clamp(16px,1.25vw,21px);font-weight:750;letter-spacing:-.35px}
+#homeSections>.sectionhead small{font-size:11px;letter-spacing:.1px}
+.music-grid{grid-template-columns:repeat(6,minmax(112px,1fr));gap:15px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#424a38 transparent}
+.music-card{padding:0 0 8px;border-radius:12px;transition:transform .18s ease,background .18s ease}
+.music-card:hover{background:#ffffff0a;transform:translateY(-3px)}
+.music-card img{aspect-ratio:1/1;object-fit:cover;border-radius:10px;margin-bottom:9px;box-shadow:0 8px 22px #0005}
+.music-card strong{font-size:13px;font-weight:700;line-height:1.35;padding:0 2px}
+.music-card small{font-size:11px;color:#aab1bf;padding:0 2px;margin-top:4px}
+.feature-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.feature-card{height:clamp(112px,10vw,158px);border:1px solid #ffffff16;border-radius:14px;isolation:isolate;background:#151923;box-shadow:0 10px 28px #0003;transition:transform .2s ease,border-color .2s ease}
+.feature-card:hover{transform:translateY(-4px);border-color:#c9fa5880}
+.feature-card img{display:none}
+.feature-card:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;right:-42px;top:-78px;background:radial-gradient(circle at 35% 35%,#ffffff35,transparent 68%);opacity:.9}
+.feature-card:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#090b10aa,transparent 78%);z-index:0}
+.feature-card strong{left:16px;bottom:15px;z-index:2;font-size:clamp(13px,1vw,16px);font-weight:750;letter-spacing:-.2px;text-shadow:none}
+.feature-card:nth-child(1){background:linear-gradient(135deg,#253b2d,#17251e 62%,#111812)}
+.feature-card:nth-child(2){background:linear-gradient(135deg,#49334b,#292038 62%,#15121f)}
+.feature-card:nth-child(3){background:linear-gradient(135deg,#354a72,#202d4d 62%,#111827)}
+.feature-card:nth-child(4){background:linear-gradient(135deg,#76502d,#49301f 62%,#1d1712)}
+.feature-card:nth-child(5){background:linear-gradient(135deg,#65402f,#3e2525 62%,#1b1519)}
+.genre-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.genre-card{height:clamp(78px,7vw,104px);border:1px solid #ffffff1a;border-radius:12px;isolation:isolate;background:#171c25;transition:transform .18s ease,border-color .18s ease}
+.genre-card:hover{transform:translateY(-3px);border-color:#c9fa5880}
+.genre-card img{display:none}
+.genre-card:before{content:"";position:absolute;z-index:-1;width:110px;height:110px;right:-20px;top:-34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff40,transparent 70%)}
+.genre-card:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#090b10a8,transparent 90%);z-index:0}
+.genre-card strong{z-index:2;left:12px;bottom:12px;font-size:13px;font-weight:750;text-shadow:none}
+.genre-card:nth-child(1){background:linear-gradient(140deg,#385c50,#1a2e2a)}
+.genre-card:nth-child(2){background:linear-gradient(140deg,#70423f,#321f25)}
+.genre-card:nth-child(3){background:linear-gradient(140deg,#67466f,#30213c)}
+.genre-card:nth-child(4){background:linear-gradient(140deg,#66733a,#29351e)}
+.genre-card:nth-child(5){background:linear-gradient(140deg,#3d4d83,#1c2547)}
+.genre-card:nth-child(6){background:linear-gradient(140deg,#79516c,#39243e)}
+.genre-card:nth-child(7){background:linear-gradient(140deg,#80623c,#3d2c20)}
+.genre-card:nth-child(8){background:linear-gradient(140deg,#456071,#202d39)}
+@media(max-width:900px){
+ .music-grid{grid-template-columns:repeat(6,minmax(100px,1fr));gap:11px}
+ .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .genre-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ #homeSections>.sectionhead{margin:20px 0 11px}
+ .music-grid{grid-template-columns:repeat(6,minmax(108px,1fr))}
+ .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .feature-card{height:112px}
+ .genre-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .genre-card{height:88px}
+}
 </style>
 </head>
 

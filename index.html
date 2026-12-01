@@ -1,1 +1,342 @@
 
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10110f">
+<title>SONORA — Music Discovery</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#10110f;
+  --panel:#191b18;
+  --panel2:#20231f;
+  --text:#f2f2e9;
+  --muted:#92968b;
+  --accent:#c5f36b;
+  --line:#30342c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;padding-bottom:110px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:235px;position:fixed;inset:0 auto 0 0;
+  padding:30px 22px;background:#141612;
+  border-right:1px solid var(--line);z-index:5;
+}
+.logo{
+  font-family:'Space Grotesk',sans-serif;font-size:25px;
+  font-weight:700;letter-spacing:-1.5px;margin-bottom:48px;
+}
+.logo span{color:var(--accent)}
+.logo small{display:block;color:var(--muted);font:10px 'DM Sans';letter-spacing:3px;margin-top:3px}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:25px 0 12px}
+.nav-item{
+  display:block;width:100%;text-align:left;background:none;
+  color:#aeb1a6;border:0;padding:12px;border-radius:9px;
+  margin-bottom:5px;font-size:13px;
+}
+.nav-item.active,.nav-item:hover{background:#272c21;color:var(--accent)}
+.main{margin-left:235px;width:calc(100% - 235px);padding:34px 5.2% 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.eyebrow{font-size:10px;letter-spacing:2.5px;color:var(--accent);font-weight:700}
+.status{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:20px}
+h1{
+  font:600 clamp(35px,5vw,62px)/1.08 'Space Grotesk',sans-serif;
+  letter-spacing:-3px;margin:15px 0;
+}
+h1 span{color:var(--accent)}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.7}
+.searchbox{
+  margin:32px 0 18px;display:flex;gap:12px;
+  background:var(--panel);border:1px solid var(--line);
+  padding:9px;border-radius:13px;max-width:760px;
+}
+.searchbox input{
+  flex:1;min-width:0;background:none;border:0;outline:0;
+  color:var(--text);padding:10px;font-size:14px;
+}
+.searchbox button{
+  background:var(--accent);border:0;border-radius:8px;
+  color:#171b10;padding:0 22px;font-weight:700;
+}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:43px}
+.chip{
+  background:transparent;border:1px solid var(--line);
+  color:var(--muted);padding:8px 13px;border-radius:30px;font-size:11px;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 18px}
+.section-head h2{font:600 21px 'Space Grotesk';margin:0}
+.section-head span{font-size:11px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  padding:11px;border-radius:12px;min-width:0;
+  transition:.2s;
+}
+.card:hover{transform:translateY(-3px);border-color:#657c3d}
+.cover{aspect-ratio:1;position:relative;overflow:hidden;border-radius:8px;background:var(--panel2)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:13px 0 4px}
+.card p{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:5px}
+.source{font-size:9px;color:var(--muted)}
+.open-link{font-size:10px;color:var(--accent);text-decoration:none}
+.open-link:hover{text-decoration:underline}
+.empty{
+  grid-column:1/-1;text-align:center;padding:55px 20px;
+  color:var(--muted);background:var(--panel);border-radius:12px;
+  border:1px dashed var(--line);font-size:13px;
+}
+.loading{color:var(--accent);padding:35px 0;font-size:13px}
+.notice{
+  border:1px solid var(--line);background:#191d16;
+  border-radius:12px;padding:17px;margin-top:36px;
+  color:var(--muted);font-size:11px;line-height:1.7;
+}
+.notice strong{color:var(--accent)}
+.player{
+  position:fixed;bottom:0;left:235px;right:0;
+  min-height:82px;background:#191b18;
+  border-top:1px solid var(--line);z-index:10;
+  display:flex;align-items:center;padding:13px 4%;
+  gap:20px;
+}
+.player-art{width:49px;height:49px;border-radius:7px;background:#292d24;display:grid;place-items:center;font-size:20px}
+.player-info{min-width:0;flex:1}
+.player-info strong{display:block;font-size:12px}
+.player-info span{font-size:10px;color:var(--muted)}
+.player-controls{text-align:center}
+.player-controls button{background:none;border:0;color:var(--text);font-size:21px}
+.player-controls small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.player-volume{color:var(--muted);font-size:11px}
+.mobile-menu{display:none}
+@media(max-width:1050px){.results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .sidebar{display:none}
+ .main{margin:0;width:100%;padding:24px 18px 35px}
+ .topbar{margin-bottom:38px}
+ .results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ h1{letter-spacing:-2px}
+ .player{left:0;padding:12px 15px;gap:12px}
+ .player-volume{display:none}
+ .player-controls small{max-width:130px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">sono<span>ra.</span><small>MUSIC DISCOVERY</small></div>
+  <div class="nav-label">MENU</div>
+  <button class="nav-item active" onclick="showHome()">⌂ &nbsp; Discover</button>
+  <button class="nav-item" onclick="focusSearch()">⌕ &nbsp; Search</button>
+  <div class="nav-label">YOUR SPACE</div>
+  <button class="nav-item" onclick="showFavorites()">♡ &nbsp; Favorites</button>
+  <div class="nav-label">SOURCES</div>
+  <button class="nav-item active">● &nbsp; Apple Music Catalog</button>
+  <div class="notice"><strong>SONORA / 001</strong><br>Independent music discovery. One place, many sounds.</div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <span class="eyebrow">AN OPEN MUSIC EXPERIENCE</span>
+    <span class="status">● SYSTEM ONLINE</span>
+  </div>
+
+  <div class="eyebrow">DISCOVER SOMETHING DIFFERENT</div>
+  <h1>Music without<br>boundaries<span>.</span></h1>
+  <p class="subtitle">Explore artists, albums and sounds from across the musical universe.</p>
+
+  <form class="searchbox" id="searchForm">
+    <input id="query" type="search" placeholder="Search artists, tracks, albums..." autocomplete="off">
+    <button type="submit">Search ↗</button>
+  </form>
+
+  <div class="chips">
+    <button class="chip" onclick="quickSearch('Portuguese indie')">Portuguese indie</button>
+    <button class="chip" onclick="quickSearch('Alternative rock')">Alternative rock</button>
+    <button class="chip" onclick="quickSearch('Jazz')">Jazz</button>
+    <button class="chip" onclick="quickSearch('Electronic music')">Electronic</button>
+    <button class="chip" onclick="quickSearch('Reggae')">Reggae</button>
+  </div>
+
+  <div class="section-head">
+    <h2 id="resultTitle">Start exploring</h2>
+    <span id="resultCount">YOUR NEXT DISCOVERY</span>
+  </div>
+  <div id="results" class="results">
+    <div class="empty">Search for an artist, song or album to discover music.</div>
+  </div>
+
+  <div class="notice">
+    <strong>ABOUT THIS CATALOG</strong><br>
+    Search results and artwork are provided by the Apple iTunes Store.
+    Music previews and artwork are subject to Apple's promotional-use
+    conditions. Use the Apple Music links to visit the corresponding
+    catalog entries. This version does not provide full-track playback.
+  </div>
+</main>
+</div>
+
+<div class="player">
+  <div class="player-art">♫</div>
+  <div class="player-info">
+    <strong id="playerTitle">SONORA PLAYER</strong>
+    <span id="playerArtist">Your next discovery starts here</span>
+  </div>
+  <div class="player-controls">
+    <button aria-label="Player information" onclick="playerInfo()">◉</button>
+    <small id="playerStatus">Select a track in the catalog</small>
+  </div>
+  <div class="player-volume">SONORA · 001</div>
+</div>
+
+<script>
+const results = document.getElementById('results');
+const queryInput = document.getElementById('query');
+let favorites = JSON.parse(localStorage.getItem('sonoraFavorites') || '[]');
+
+function focusSearch(){
+  queryInput.focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showHome(){
+  document.getElementById('resultTitle').textContent='Start exploring';
+  document.getElementById('resultCount').textContent='YOUR NEXT DISCOVERY';
+  results.innerHTML='<div class="empty">Search for an artist, song or album to discover music.</div>';
+  queryInput.value='';
+}
+
+function showFavorites(){
+  document.getElementById('resultTitle').textContent='Your favorites';
+  document.getElementById('resultCount').textContent=favorites.length+' SAVED TRACKS';
+  renderTracks(favorites);
+}
+
+function playerInfo(){
+  alert('The Sonora player is ready for future streaming-source integrations. Full playback is not yet enabled.');
+}
+
+function quickSearch(term){
+  queryInput.value=term;
+  searchMusic(term);
+}
+
+document.getElementById('searchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  searchMusic(queryInput.value.trim());
+});
+
+function searchMusic(term){
+  if(!term)return;
+  document.getElementById('resultTitle').textContent='Search results';
+  document.getElementById('resultCount').textContent='SEARCHING...';
+  results.innerHTML='<div class="loading">Searching the music catalog...</div>';
+
+  const callback='sonoraCallback'+Date.now();
+  const script=document.createElement('script');
+  const timeout=setTimeout(()=>{
+    delete window[callback];
+    script.remove();
+    results.innerHTML='<div class="empty">The catalog took too long to respond. Please try again.</div>';
+    document.getElementById('resultCount').textContent='NO RESPONSE';
+  },12000);
+
+  window[callback]=data=>{
+    clearTimeout(timeout);
+    delete window[callback];
+    script.remove();
+    const tracks=(data.results||[]).filter(t=>t.kind==='song');
+    document.getElementById('resultCount').textContent=tracks.length+' TRACKS FOUND';
+    renderTracks(tracks);
+  };
+
+  script.onerror=()=>{
+    clearTimeout(timeout);
+    delete window[callback];
+    script.remove();
+    results.innerHTML='<div class="empty">Unable to contact the music catalog. Try again later.</div>';
+  };
+
+  script.src='https://itunes.apple.com/search?term='+
+    encodeURIComponent(term)+
+    '&media=music&entity=song&country=pt&limit=32&callback='+callback;
+  document.body.appendChild(script);
+}
+
+function renderTracks(tracks){
+  if(!tracks.length){
+    results.innerHTML='<div class="empty">No tracks found. Try another artist or search term.</div>';
+    return;
+  }
+  results.innerHTML='';
+  tracks.forEach(track=>{
+    const card=document.createElement('article');
+    card.className='card';
+
+    const cover=document.createElement('div');
+    cover.className='cover';
+    const img=document.createElement('img');
+    img.src=track.artworkUrl100||'';
+    img.alt='Album artwork';
+    img.loading='lazy';
+    cover.appendChild(img);
+
+    const title=document.createElement('h3');
+    title.textContent=track.trackName||'Unknown track';
+    const artist=document.createElement('p');
+    artist.textContent=track.artistName||'Unknown artist';
+    const bottom=document.createElement('div');
+    bottom.className='card-bottom';
+    const source=document.createElement('span');
+    source.className='source';
+    source.textContent='APPLE CATALOG';
+    const link=document.createElement('a');
+    link.className='open-link';
+    link.textContent='View ↗';
+    link.href=track.trackViewUrl||'https://music.apple.com/';
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    bottom.append(source,link);
+    card.append(cover,title,artist,bottom);
+
+    card.addEventListener('dblclick',()=>saveFavorite(track));
+    const fav=document.createElement('button');
+    fav.className='chip';
+    fav.style.marginTop='10px';
+    fav.style.width='100%';
+    fav.textContent=favorites.some(f=>f.trackId===track.trackId)?'♥ Saved':'♡ Favorite';
+    fav.onclick=()=>{
+      const exists=favorites.some(f=>f.trackId===track.trackId);
+      favorites=exists
+        ?favorites.filter(f=>f.trackId!==track.trackId)
+        :[...favorites,track];
+      localStorage.setItem('sonoraFavorites',JSON.stringify(favorites));
+      fav.textContent=exists?'♡ Favorite':'♥ Saved';
+    };
+    card.appendChild(fav);
+    results.appendChild(card);
+  });
+}
+
+function saveFavorite(track){
+  if(!favorites.some(f=>f.trackId===track.trackId)){
+    favorites.push(track);
+    localStorage.setItem('sonoraFavorites',JSON.stringify(favorites));
+  }
+}
+</script>
+</body>
+</html>
+

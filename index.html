@@ -230,7 +230,7 @@ body{background:radial-gradient(ellipse at 72% -10%,#19312d 0,transparent 36%),v
 <header class="topbar">
   <div class="brand"><span>///</span> SONORA<small>MUSIC DISCOVERY PLATFORM</small></div>
   <div class="search"><span>⌕</span><input id="query" placeholder="Pesquisar artistas, álbuns, músicas ou playlists..." onkeydown="if(event.key==='Enter')searchAll()"><button class="primary" onclick="searchAll()">⌘ K</button></div>
-  <div class="top-actions"><button class="icon-btn" title="Notificações">♧</button><button class="icon-btn" title="Definições">⚙</button><button class="login-btn" title="Contas ainda não disponíveis">♙ Entrar</button></div>
+  <div class="top-actions"><button class="icon-btn" title="Notificações">♧</button><button class="icon-btn" title="Definições">⚙</button><button class="login-btn" title="Biblioteca guardada neste browser">♙ Biblioteca local</button></div>
 </header>
 <aside class="sidebar">
   <button class="nav active" onclick="showPage('discover',this)"><span class="nav-icon">⌂</span>Início</button>
@@ -238,6 +238,7 @@ body{background:radial-gradient(ellipse at 72% -10%,#19312d 0,transparent 36%),v
   <button class="nav" onclick="showPage('discover',this)"><span class="nav-icon">✧</span>Descobrir</button>
   <button class="nav" onclick="quickSearch('radio')"><span class="nav-icon">◉</span>Rádios</button>
   <button class="nav" onclick="showPage('library',this)"><span class="nav-icon">▦</span>A Minha Biblioteca</button>
+  <button class="nav" onclick="showPage('stats',this)"><span class="nav-icon">◷</span>Estatísticas</button>
   <div class="side-divider"></div>
   <div class="side-playlists">
     <div class="side-label">Playlists <button style="float:right;border:0;background:none;color:#e9eee2" onclick="createPlaylist()">＋</button></div>
@@ -701,8 +702,17 @@ function renderQueue(){
 function playQueueIndex(i){if(i<0||i>=playQueue.length)return;queueIndex=i;playTrack(playQueue[i].id);}
 function playNext(){
  if(repeatEnabled&&currentTrack){playTrack(currentTrack.id);return;}
- if(!playQueue.length){playQueue=currentResults.slice();queueIndex=currentTrack?playQueue.findIndex(x=>x.id===currentTrack.id):-1;}
- let next=shuffleEnabled?Math.floor(Math.random()*playQueue.length):queueIndex+1;
+ if(!playQueue.length){playQueue=currentResults.filter(x=>x.playable!==false||x.stream||x.videoId);queueIndex=currentTrack?playQueue.findIndex(x=>x.id===currentTrack.id):-1;}
+ let next=queueIndex+1;
+ if(shuffleEnabled){
+  const recentIds=new Set(listeningHistory.slice(0,8).map(x=>x.track.id));
+  const artist=currentTrack?.artist||'';
+  let candidates=playQueue.map((t,i)=>({t,i})).filter(x=>x.i!==queueIndex&&!recentIds.has(x.t.id));
+  if(artist)candidates=candidates.filter(x=>(x.t.artist||'').toLowerCase()!==artist.toLowerCase());
+  if(!candidates.length)candidates=playQueue.map((t,i)=>({t,i})).filter(x=>x.i!==queueIndex);
+  if(!candidates.length)return;
+  next=candidates[Math.floor(Math.random()*candidates.length)].i;
+ }
  if(next>=playQueue.length||next<0)return;
  queueIndex=next;playTrack(playQueue[next].id);
 }
@@ -710,7 +720,7 @@ function playPrevious(){
  if(!playQueue.length)return;
  queueIndex=Math.max(0,queueIndex-1);playTrack(playQueue[queueIndex].id);
 }
-function toggleShuffle(){shuffleEnabled=!shuffleEnabled;$('shuffleBtn').classList.toggle('active',shuffleEnabled);}
+function toggleShuffle(){shuffleEnabled=!shuffleEnabled;$('shuffleBtn').classList.toggle('active',shuffleEnabled);$('shuffleBtn').title=shuffleEnabled?'Smart Shuffle ativo':'Aleatório desligado';}
 function toggleRepeat(){repeatEnabled=!repeatEnabled;$('repeatBtn').classList.toggle('active',repeatEnabled);}
 function toggleQueue(){$('queueDrawer').classList.toggle('hidden');renderQueue();}
 function playTrack(id){

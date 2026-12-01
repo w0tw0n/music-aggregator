@@ -136,7 +136,7 @@ async function searchAudius(q){
  const j=await json(u);
  return (j.data||[]).map(t=>({
   id:'aud-'+t.id,source:'Audius',title:t.title,artist:t.user?.name||'Unknown artist',
-  art:t.artwork?.'150x150'||t.artwork?.'480x480'||'',duration:t.duration||0,
+  art:(t.artwork && (t.artwork['150x150'] || t.artwork['480x480'])) || '',
   stream:AUDIUS+'/tracks/'+encodeURIComponent(t.id)+'/stream',
   link:'https://audius.co'+(t.permalink||''),raw:t
  }));

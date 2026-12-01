@@ -77,6 +77,7 @@ export default async function handler(req,res) {
   if(req.method!=='GET') return res.status(405).json({error:'Method not allowed'});
   const q=text(req.query?.q).trim();
   if(!q) return res.status(400).json({error:'Missing q'});
+  if(q.length>200) return res.status(400).json({error:'Query too long'});
   const settled=await Promise.allSettled(providers.map(async ([name,fn])=>({name,items:await fn(q)})));
   const results=settled.flatMap((r)=>r.status==='fulfilled'?r.value.items:[]);
   const sources=providers.map(([name],i)=>({

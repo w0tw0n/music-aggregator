@@ -173,6 +173,26 @@ button:hover{filter:brightness(1.12)}
 /* YouTube IFrame API player must remain visible and at least 200x200 */
 #youtubeFrame.youtube-visible{position:fixed!important;width:200px!important;height:200px!important;right:18px!important;bottom:92px!important;left:auto!important;opacity:1!important;pointer-events:auto!important;z-index:90!important;border:1px solid #c9fa58!important;border-radius:10px;background:#000;box-shadow:0 12px 36px #0009}
 @media(max-width:600px){#youtubeFrame.youtube-visible{right:8px!important;bottom:110px!important;width:200px!important;height:200px!important}}
+
+/* Player controls: force real, accessible slider hit targets above background layers */
+.player{z-index:120!important;overflow:visible!important}
+.player-center,.player-right,.progress-line{position:relative;z-index:121;min-width:0}
+.progress-line{display:flex!important;visibility:visible!important;pointer-events:auto!important;width:100%;max-width:none;gap:10px}
+#progressControl,#volumeControl{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative;z-index:125;appearance:auto;-webkit-appearance:slider-horizontal;touch-action:pan-x;cursor:pointer;accent-color:var(--green);padding:0;margin:0}
+#progressControl{flex:1 1 auto;width:100%;min-width:110px;height:18px}
+#volumeControl{flex:0 1 105px;width:105px;min-width:75px;height:18px}
+.player-right{gap:8px}
+.player-right .volume-step{display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:26px;padding:0;border:1px solid #ffffff25;border-radius:6px;color:var(--text);background:#ffffff0b;cursor:pointer;pointer-events:auto}
+@media(max-width:700px){
+ .player{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:6px}
+ .player-left{grid-column:1;grid-row:1}
+ .player-center{grid-column:1;grid-row:2;display:flex!important}
+ .player-right{grid-column:1;grid-row:3;display:flex!important;justify-content:center;flex-wrap:wrap}
+ #progressControl{min-width:130px}
+ #volumeControl{display:block!important;width:100px;min-width:80px}
+ .player-right input,.player-right button[title="Ecrã inteiro"],#playerStatus{display:initial}
+}
+@media(max-width:390px){.progress-line{display:flex!important}.player-right{display:flex!important}#volumeControl{display:block!important}}
 </style>
 </head>
 
@@ -224,8 +244,8 @@ button:hover{filter:brightness(1.12)}
 </div>
 <div class="player">
   <div class="player-left"><img id="playerArt" class="playerart" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAA5AEoDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAABQcGCAEDBAIA/8QAPRAAAQIEBAMDBwkJAAAAAAAAAQIDAAQFEQYSITEHE0EiUaEUIzJCYXGBFRdSYmNykbHRM0RzdYKSlNLh/8QAGAEBAQEBAQAAAAAAAAAAAAAAAAECAwT/xAAkEQACAgEBCQEBAAAAAAAAAAAAAQIRIQMSFEFRU3GRwdJh4f/aAAwDAQACEQMRAD8AreVqQcqSQBoAIcWA6FT5nD0s69kbWsIKlEi5ve6tdTbTQd8Jpfpq98O/BSVDDNOsTYtJMREQebw5SQVBEy2FhagEkJIKQTY3Hst4xiepUhLg8pxl1OYgWSLgdCfGNgbJGpJ+MRDiHUnZFMjKMsuOF9RICNyoWsPGKU6nqxS5YgmVbeSNVFVkC35wKTieSczlMlLlKT6hsSn+rfw2iOJw7i+pOoIk3jzQUB1TeUJHXW22pjtqOFK5ISi/KJhIUEZbIGntA/5AExkVSNRYDrCWz3pyi6ffHV5AyBo0j+0QuMOV35JnWGtA2VhLt98p/SGtyoAFu01pwHzSNvoiIu9hWkqecUZQAlROhIG8TpTOkCHWfOr09YxAI5Xpn3w+MDNXwtTT9iIQ6vSMWCwE1fCVLP2AgiIMpagFiynpSulVNQFpGcQpdxshRAJHhEpQ1HtUk3NNlh1GZLgykd8G6yygxjHNHmmnmpQPPPMNlamimxIHdEIqmJJ+suBLdHWhpy5AKrm3f7I1YixiqWnXZTC7LLDf7NcylAUt62hy3HZT3dfaNoD07HdakTaYfE42NFNTCQbjuzekPgY5bc3lRx3z4/osFO4YIrJaK1oZUpOVR3ufVv8AAw6W2CGUXFuyOt4gtIRLVWflpxp1KZSZV2S9qW1A9pB+sL6HrmB62hlFpIGmsdIyUlaANW1ptAh1oc1f3jEjcZv0gM8x55f3j+caBXc7xYvh83mwfSj9gmK5mLMcOWr4LpBt+7piIiDiGvZH06ypdPnENg85Us6lu2+coUE+No7kMwHxjiSVwdRlVKZbU6oqCGmkmxcWdhfoNCbxjUjtwcVxRWKfh8tiVx3QZh51tplufZU4twgJSkLFySekHePeJOHc5Ub4TlD8oZj5TMS9ky7nuT1N+osPfC3q9RlcUTLk0y81SZhxRUuWVmDKiTuhQBtfqFaDodbAeijMsqzVCqSqGk7pYPOcUPqhPZv95QjK1VWcMWbBPzDWEXE51IQ/PeasfooHM/Nr8IkOG+LNXpLLctNIRPNIAALmiwO7N+sROrTqJ91puWZ8mlJdHLYZzZilN7kk9VEkkm250AAAHKhASI1pppW+IQ9KXxRolTSlM1zJJZ3zjMkfEfpBJc7IuLUtE4wpCjdJCxqIr0XCBbWMc9z6XjGwaRrD+4dcRcI07CFPlKrWBJzcujlraLC1bE2NwLbQgRtGDtHLVhKSqMnHtXtMhab50sA27OI0f4zn+sQ7iHXsF43Zk2EYzbk25dS1KBk3V5yQAOg2sfxhGo9GPC+sefd9Xqy8R+SZ5jAGEcEqAy8Q5e/8vdj2jCWCrFLnECXsT0p7sLpG8bTtDd9XqvxH5FPmS6sYewpItNKp2LhUHVKPMAlFoCR03+MB3JSl6hNTO+l2zAZO5jIj1acXGNSd/uPVFQWVIU4nSqAD+EYHrQ0FqCV5gDobbxqj6Niz/9k=" alt=""><div class="playertext"><strong id="playerTitle">SONORA</strong><small id="playerArtist">Escolhe uma música</small></div><button title="Favorito" onclick="if(currentTrack)toggleFavorite(currentTrack.id)" style="background:none;border:0;color:#e8ede2">♡</button></div>
-  <div class="player-center"><div class="player-tools"><button id="shuffleBtn" title="Aleatório" onclick="toggleShuffle()">⤨</button><button title="Anterior" onclick="playPrevious()">|◀</button><button id="playPauseBtn" title="Reproduzir / Pausar" onclick="togglePlayback()">Ⅱ</button><button title="Seguinte" onclick="playNext()">▶|</button><button id="repeatBtn" title="Repetir" onclick="toggleRepeat()">↻</button></div><div class="progress-line"><small id="elapsedTime">0:00</small><input id="progressControl" type="range" min="0" max="100" value="0" oninput="seekTrack(this.value)"><small id="durationTime">0:00</small></div></div>
-  <div class="player-right"><button title="Fila" onclick="toggleQueue()">☷</button><button id="muteBtn" title="Silenciar / ativar som" onclick="toggleMute()">◖))</button><input id="volumeControl" aria-label="Volume" title="Volume" type="range" min="0" max="1" step=".01" value=".8" oninput="setPlayerVolume(this.value)"><button title="Ecrã inteiro" onclick="document.documentElement.requestFullscreen?.()">⛶</button><span id="playerStatus">PRONTO</span></div>
+  <div class="player-center"><div class="player-tools"><button id="shuffleBtn" title="Aleatório" onclick="toggleShuffle()">⤨</button><button title="Anterior" onclick="playPrevious()">|◀</button><button id="playPauseBtn" title="Reproduzir / Pausar" onclick="togglePlayback()">Ⅱ</button><button title="Seguinte" onclick="playNext()">▶|</button><button id="repeatBtn" title="Repetir" onclick="toggleRepeat()">↻</button></div><div class="progress-line"><small id="elapsedTime">0:00</small><input id="progressControl" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posição da música" title="Arrasta para avançar ou recuar" oninput="previewSeek(this.value)" onchange="seekTrack(this.value)" onpointerup="seekTrack(this.value)" onkeyup="if(event.key==='ArrowLeft'||event.key==='ArrowRight')seekTrack(this.value)"><small id="durationTime">0:00</small></div></div>
+  <div class="player-right"><button title="Fila" onclick="toggleQueue()">☷</button><button id="muteBtn" title="Silenciar / ativar som" onclick="toggleMute()">◖))</button><button type="button" class="volume-step" title="Diminuir volume" onclick="adjustVolume(-0.1)">−</button><input id="volumeControl" aria-label="Volume" title="Arrasta para regular o volume" type="range" min="0" max="1" step=".01" value=".8" oninput="setPlayerVolume(this.value)" onchange="setPlayerVolume(this.value)"><button type="button" class="volume-step" title="Aumentar volume" onclick="adjustVolume(0.1)">+</button><button title="Ecrã inteiro" onclick="document.documentElement.requestFullscreen?.()">⛶</button><span id="playerStatus">PRONTO</span></div>
   <audio id="mainAudio" preload="none"></audio><iframe id="youtubeFrame" title="YouTube player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><iframe id="soundcloudFrame" title="SoundCloud player" allow="autoplay" scrolling="no"></iframe>
 </div>
 <div id="queueDrawer" class="queue-drawer hidden"><div style="display:flex;justify-content:space-between;align-items:center"><h3>A SEGUIR</h3><button class="utility-btn" onclick="toggleQueue()">Fechar</button></div><div id="queueDrawerList" class="library-list"></div></div>
@@ -314,10 +334,19 @@ if(window.YT&&window.YT.Player){ytApiReady=true;initYouTubePlayer();}
 function setPlayerVolume(v){
  playerVolume=Math.max(0,Math.min(1,Number(v)));playerMuted=playerVolume===0;
  audio.volume=playerVolume;audio.muted=playerMuted;
- if(soundcloudWidget)soundcloudWidget.setVolume(playerMuted?0:Math.round(playerVolume*100));
+ if(soundcloudWidget)soundcloudWidget.setVolume(Math.round(playerVolume*100));
  if(ytPlayerReady&&ytPlayer){if(playerMuted)ytPlayer.mute();else{ytPlayer.unMute();ytPlayer.setVolume(Math.round(playerVolume*100));}}
  $('volumeControl').value=String(playerVolume);
  $('muteBtn').textContent=playerMuted?'◖×':'◖))';
+}
+function adjustVolume(delta){setPlayerVolume(playerVolume+delta);}
+function previewSeek(v){
+ const pct=Math.max(0,Math.min(100,Number(v)))/100;
+ let duration=0;
+ if(currentTrack&&currentTrack.source==='YouTube'&&ytPlayerReady&&ytPlayer)duration=ytPlayer.getDuration()||0;
+ else if(currentTrack&&currentTrack.source==='SoundCloud'&&soundcloudWidget)soundcloudWidget.getDuration(d=>{$('durationTime').textContent=fmtTime(d/1000);$('elapsedTime').textContent=fmtTime(d*pct/1000);});
+ else duration=audio.duration||0;
+ if(duration){$('elapsedTime').textContent=fmtTime(duration*pct);$('durationTime').textContent=fmtTime(duration);}
 }
 function toggleMute(){
  playerMuted=!playerMuted;audio.muted=playerMuted;
@@ -687,7 +716,18 @@ function togglePlayback(){
  if(currentTrack&&currentTrack.source==='SoundCloud'&&soundcloudWidget){soundcloudWidget.toggle();return;}
  if(audio.src){if(audio.paused)audio.play().catch(()=>{});else audio.pause();}
 }
-function seekTrack(value){const pct=Math.max(0,Math.min(100,Number(value)))/100;if(currentTrack&&currentTrack.source==='YouTube'&&ytPlayerReady&&ytPlayer){const d=ytPlayer.getDuration();if(d>0)ytPlayer.seekTo(pct*d,true);return;}if(currentTrack&&currentTrack.source==='SoundCloud'&&soundcloudWidget){soundcloudWidget.getDuration(d=>{if(d>0)soundcloudWidget.seekTo(pct*d);});return;}if(audio.duration)audio.currentTime=pct*audio.duration;}
+function seekTrack(value){
+ const pct=Math.max(0,Math.min(100,Number(value)))/100;
+ if(currentTrack&&currentTrack.source==='YouTube'){
+  if(ytPlayerReady&&ytPlayer){const d=ytPlayer.getDuration()||0;if(d>0){ytPlayer.seekTo(d*pct,true);$('playerStatus').textContent='A PROCURAR POSIÇÃO...';}else $('playerStatus').textContent='DURAÇÃO INDISPONÍVEL';}
+  return;
+ }
+ if(currentTrack&&currentTrack.source==='SoundCloud'){
+  if(soundcloudWidget)soundcloudWidget.getDuration(d=>{if(d>0)soundcloudWidget.seekTo(d*pct);});
+  return;
+ }
+ if(audio.duration)audio.currentTime=pct*audio.duration;
+}
 function fmtTime(sec){if(!Number.isFinite(sec))return '0:00';return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');}
 audio.volume=playerVolume;
 $('volumeControl').value=String(playerVolume);

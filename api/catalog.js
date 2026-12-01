@@ -47,13 +47,17 @@ async function radioBrowser(q) {
   const data=await json('https://de1.api.radio-browser.info/json/stations/search?'+params.toString(),{
     headers:{'User-Agent':'SONORA/1.0 (web music discovery)','Accept':'application/json'}
   });
-  return normalize('Radio Browser',(Array.isArray(data)?data:[]).filter(s=>(s.url_resolved||s.url)&&s.lastcheckok!==0).map(s=>({
-    id:'rb-'+s.stationuuid,title:s.name||'Radio station',
-    artist:[s.country,s.codec,s.bitrate?String(s.bitrate)+' kbps':''].filter(Boolean).join(' · ')||'Internet radio',
-    art:s.favicon||'',stream:s.url_resolved||s.url,
-    link:s.homepage||'https://www.radio-browser.info',
-    stationUuid:s.stationuuid,playable:true,playbackType:'radio',codec:s.codec||''
-  })));
+  return normalize('Radio Browser',(Array.isArray(data)?data:[]).filter(s=>(s.url_resolved||s.url)&&s.lastcheckok!==0).map(s=>{
+    const rawStream=s.url_resolved||s.url||'';
+    const secureStream=/^https:\/\//i.test(rawStream)?rawStream:'';
+    return {
+      id:'rb-'+s.stationuuid,title:s.name||'Radio station',
+      artist:[s.country,s.codec,s.bitrate?String(s.bitrate)+' kbps':''].filter(Boolean).join(' · ')||'Internet radio',
+      art:s.favicon||'',stream:secureStream,
+      link:s.homepage||'https://www.radio-browser.info',
+      stationUuid:s.stationuuid,playable:!!secureStream,playbackType:secureStream?'radio':'external',codec:s.codec||''
+    };
+  }));
 }
 async function jamendo(q) {
   if(!process.env.JAMENDO_CLIENT_ID) return [];
@@ -110,15 +114,19 @@ export default async function handler(req,res) {
   if(q.length>200) return res.status(400).json({error:'Query too long'});
   const settled=await Promise.allSettled(providers.map(async ([name,fn])=>({name,items:await fn(q)})));
   const results=settled.flatMap((r)=>r.status==='fulfilled'?r.value.items:[]);
-  const sources=providers.map(([name],i)=>({
-    name,
-    status:settled[i].status==='fulfilled'?'active':'unavailable',
-    count:settled[i].status==='fulfilled'?settled[i].value.items.length:0,
-    configured: name==='Audius'||name==='Deezer'||name==='Radio Browser'||name==='Internet Archive'||
-      (name==='Jamendo'?!!process.env.JAMENDO_CLIENT_ID:
-       name==='Last.fm'?!!process.env.LASTFM_API_KEY:
-       name==='Spotify'?!!(process.env.SPOTIFY_CLIENT_ID&&process.env.SPOTIFY_CLIENT_SECRET):
-       !!(process.env.SOUNDCLOUD_CLIENT_ID&&process.env.SOUNDCLOUD_CLIENT_SECRET))
-  }));
+  const isConfigured=(name)=>name==='Audius'||name==='Deezer'||name==='Radio Browser'||name==='Internet Archive'||
+    (name==='Jamendo'?!!process.env.JAMENDO_CLIENT_ID:
+     name==='Last.fm'?!!process.env.LASTFM_API_KEY:
+     name==='Spotify'?!!(process.env.SPOTIFY_CLIENT_ID&&process.env.SPOTIFY_CLIENT_SECRET):
+     !!(process.env.SOUNDCLOUD_CLIENT_ID&&process.env.SOUNDCLOUD_CLIENT_SECRET));
+  const sources=providers.map(([name],i)=>{
+    const configured=isConfigured(name);
+    return {
+      name,
+      status:!configured?'not_configured':settled[i].status==='fulfilled'?'active':'unavailable',
+      count:settled[i].status==='fulfilled'?settled[i].value.items.length:0,
+      configured
+    };
+  });
   return res.status(200).json({query:q,results,sources});
 }

@@ -53,8 +53,19 @@ h2{font-size:17px;margin:0}
 #playerStatus{font:9px 'DM Mono';color:var(--green);margin-right:15px}
 #mainAudio{width:min(310px,30vw);height:34px}
 #youtubeFrame{width:min(360px,34vw);height:78px;border:0;background:#000}
+.discovery{margin:28px 0 34px}
+.discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.discovery-panel{background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0}
+.discovery-panel h3{font-size:12px;margin:0 0 13px;color:var(--green);font:11px 'DM Mono';letter-spacing:1px}
+.pill-list{display:flex;gap:7px;flex-wrap:wrap}
+.discovery-pill{background:#22251f;border:1px solid var(--line);color:#d7dacd;padding:8px 10px;font:10px 'DM Mono'}
+.discovery-pill:hover{border-color:var(--green);color:var(--green)}
+.discovery-muted{color:var(--muted);font-size:11px;line-height:1.6}
+.discovery-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.discovery-section-title{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}
+.discovery-section-title h2{font-size:16px}
 .hidden{display:none!important}
-@media(max-width:700px){.layout{display:block}aside{position:relative;width:100%;height:auto;padding:14px 18px;border-right:0;border-bottom:1px solid var(--line)}.tagline,.sidebox,.navlabel{display:none}.nav{display:inline-block;width:auto;margin-top:12px;padding:8px}main{padding:20px}.player{left:0;padding:10px;gap:9px}.playerart{width:38px;height:38px}#mainAudio{width:105px}#youtubeFrame{width:135px;height:76px}#playerStatus{font-size:8px;margin-right:0}h1{letter-spacing:-2px}.top{font-size:9px}.playertext strong{font-size:11px}.playertext small{font-size:9px}}
+@media(max-width:700px){.layout{display:block}aside{position:relative;width:100%;height:auto;padding:14px 18px;border-right:0;border-bottom:1px solid var(--line)}.tagline,.sidebox,.navlabel{display:none}.nav{display:inline-block;width:auto;margin-top:12px;padding:8px}main{padding:20px}.player{left:0;padding:10px;gap:9px}.playerart{width:38px;height:38px}#mainAudio{width:105px}#youtubeFrame{width:135px;height:76px}#playerStatus{font-size:8px;margin-right:0}h1{letter-spacing:-2px}.top{font-size:9px}.playertext strong{font-size:11px}.playertext small{font-size:9px}.discovery-grid{grid-template-columns:1fr}.discovery{margin-top:22px}}
 </style>
 </head>
 <body>
@@ -77,6 +88,33 @@ h2{font-size:17px;margin:0}
   <div class="eyebrow">INDEPENDENT MUSIC / GLOBAL SOUNDS</div>
   <h1>OUTSIDE<br>THE <span>MAINSTREAM.</span></h1>
   <p class="intro">Discover independent artists, forgotten recordings, underground sounds and online radio. Search multiple open music sources from one place.</p>
+  <section id="discoveryHome" class="discovery">
+    <div class="sectionhead"><h2>DISCOVERY / FIND YOUR NEXT SOUND</h2><small>OPEN MUSIC WEB</small></div>
+    <div class="discovery-grid">
+      <div class="discovery-panel">
+        <h3>EXPLORE BY SOUND</h3>
+        <div class="pill-list">
+          <button class="discovery-pill" onclick="quickSearch('post-punk')">POST-PUNK</button>
+          <button class="discovery-pill" onclick="quickSearch('shoegaze')">SHOEGAZE</button>
+          <button class="discovery-pill" onclick="quickSearch('trip hop')">TRIP-HOP</button>
+          <button class="discovery-pill" onclick="quickSearch('dub reggae')">DUB / REGGAE</button>
+          <button class="discovery-pill" onclick="quickSearch('indie rock')">INDIE ROCK</button>
+          <button class="discovery-pill" onclick="quickSearch('ambient')">AMBIENT</button>
+          <button class="discovery-pill" onclick="quickSearch('jazz fusion')">JAZZ FUSION</button>
+          <button class="discovery-pill" onclick="quickSearch('portuguese underground music')">PORTUGUESE UNDERGROUND</button>
+        </div>
+      </div>
+      <div class="discovery-panel">
+        <h3>RECENT SEARCHES</h3>
+        <div id="recentSearches" class="pill-list"><span class="discovery-muted">As tuas pesquisas recentes aparecerão aqui.</span></div>
+        <div class="discovery-actions"><button class="discovery-pill" onclick="clearRecentSearches()">CLEAR HISTORY</button></div>
+      </div>
+      <div class="discovery-panel">
+        <h3>ARTISTS FROM YOUR RESULTS</h3>
+        <div id="relatedArtists" class="pill-list"><span class="discovery-muted">Pesquisa um artista ou género para descobrir nomes relacionados com os resultados encontrados.</span></div>
+      </div>
+    </div>
+  </section>
   <div class="search">
     <input id="query" placeholder="Artist, track, album, sound..." onkeydown="if(event.key==='Enter')searchAll()">
     <button class="primary" onclick="searchAll()">SEARCH ↗</button>
@@ -111,6 +149,7 @@ h2{font-size:17px;margin:0}
 <script>
 const AUDIUS='https://api.audius.co/v1';
 let sourceFilter='all',currentResults=[],favorites=JSON.parse(localStorage.getItem('sonoraFavorites')||'[]');
+let recentSearches=JSON.parse(localStorage.getItem('sonoraRecentSearches')||'[]');
 const audio=document.getElementById('mainAudio');
 const youtubeFrame=document.getElementById('youtubeFrame');
 const $=id=>document.getElementById(id);
@@ -120,6 +159,32 @@ function setSource(s,button){
  document.querySelectorAll('.filters .chip').forEach(x=>x.classList.remove('active'));
  if(button)button.classList.add('active');
  if($('query').value.trim())searchAll();
+}
+function quickSearch(term){
+ $('query').value=term;
+ showPage('discover',document.querySelector('aside .nav'));
+ searchAll();
+}
+function saveRecentSearch(q){
+ recentSearches=[q,...recentSearches.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);
+ localStorage.setItem('sonoraRecentSearches',JSON.stringify(recentSearches));
+ renderRecentSearches();
+}
+function renderRecentSearches(){
+ const el=$('recentSearches');
+ if(!el)return;
+ el.innerHTML=recentSearches.length?recentSearches.map(q=>`<button class="discovery-pill" onclick="quickSearch('${esc(q).replace(/\\'/g,"\\\\'")}')">${esc(q)}</button>`).join(''):'<span class="discovery-muted">As tuas pesquisas recentes aparecerão aqui.</span>';
+}
+function clearRecentSearches(){
+ recentSearches=[];
+ localStorage.removeItem('sonoraRecentSearches');
+ renderRecentSearches();
+}
+function renderRelatedArtists(items){
+ const el=$('relatedArtists');
+ if(!el)return;
+ const names=[...new Set(items.map(x=>x.artist).filter(Boolean).filter(x=>!['Unknown artist','Internet Archive'].includes(x)))].slice(0,12);
+ el.innerHTML=names.length?names.map(name=>`<button class="discovery-pill" onclick="quickSearch('${esc(name).replace(/\\'/g,"\\\\'")}')">${esc(name)}</button>`).join(''):'<span class="discovery-muted">Não foram encontrados nomes de artistas nesta pesquisa.</span>';
 }
 function showPage(p,button){
  $('discoverPage').classList.toggle('hidden',p==='favorites');
@@ -192,6 +257,7 @@ async function searchYouTube(q){
 async function searchAll(){
  const q=$('query').value.trim();
  if(!q)return;
+ saveRecentSearch(q);
  $('resultTitle').textContent='SEARCH RESULTS';
  $('resultCount').textContent='SEARCHING...';
  $('results').innerHTML='<div class="empty" style="grid-column:1/-1">Searching music sources...</div>';
@@ -204,6 +270,7 @@ async function searchAll(){
  currentResults=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
  const errors=settled.filter(x=>x.status==='rejected').length;
  renderResults(currentResults);
+ renderRelatedArtists(currentResults);
  $('resultCount').textContent=currentResults.length+' RESULTS'+(errors?' · '+errors+' SOURCE(S) UNAVAILABLE':'');
 }
 function renderResults(items,target='results'){
@@ -258,6 +325,7 @@ function toggleFavorite(id){
  if(!$('favoritesPage').classList.contains('hidden'))renderFavorites();
 }
 function renderFavorites(){renderResults(favorites,'favoriteResults');}
+renderRecentSearches();
 </script>
 </body>
 </html>

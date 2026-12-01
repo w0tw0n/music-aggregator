@@ -26,6 +26,35 @@ async function deezer(q) {
     playable:!!t.preview,playbackType:t.preview?'preview':'external'
   })));
 }
+async function internetArchive(q) {
+  const phrase=q.replace(/[\\"]/g,' ').replace(/\s+/g,' ').trim();
+  if(!phrase) return [];
+  const params=new URLSearchParams({
+    q:'mediatype:audio AND (title:"'+phrase+'" OR creator:"'+phrase+'")',
+    rows:'10',page:'1',output:'json'
+  });
+  for(const field of ['identifier','title','creator','year','mediatype']) params.append('fl[]',field);
+  const data=await json('https://archive.org/advancedsearch.php?'+params.toString());
+  return normalize('Internet Archive',(data.response?.docs||[]).filter(x=>x.identifier).map(x=>({
+    id:'ia-'+x.identifier,title:x.title||x.identifier,artist:x.creator||'Internet Archive',
+    art:'https://archive.org/services/img/'+encodeURIComponent(x.identifier),
+    link:'https://archive.org/details/'+encodeURIComponent(x.identifier),
+    archiveId:x.identifier,playbackType:'archive-embed',playable:true,year:x.year||''
+  })));
+}
+async function radioBrowser(q) {
+  const params=new URLSearchParams({name:q,limit:'12',hidebroken:'true'});
+  const data=await json('https://de1.api.radio-browser.info/json/stations/search?'+params.toString(),{
+    headers:{'User-Agent':'SONORA/1.0 (web music discovery)','Accept':'application/json'}
+  });
+  return normalize('Radio Browser',(Array.isArray(data)?data:[]).filter(s=>(s.url_resolved||s.url)&&s.lastcheckok!==0).map(s=>({
+    id:'rb-'+s.stationuuid,title:s.name||'Radio station',
+    artist:[s.country,s.codec,s.bitrate?String(s.bitrate)+' kbps':''].filter(Boolean).join(' · ')||'Internet radio',
+    art:s.favicon||'',stream:s.url_resolved||s.url,
+    link:s.homepage||'https://www.radio-browser.info',
+    stationUuid:s.stationuuid,playable:true,playbackType:'radio',codec:s.codec||''
+  })));
+}
 async function jamendo(q) {
   if(!process.env.JAMENDO_CLIENT_ID) return [];
   const u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(process.env.JAMENDO_CLIENT_ID)+'&format=json&limit=12&audioformat=mp32&namesearch='+encodeURIComponent(q);
@@ -69,7 +98,8 @@ async function soundcloud(q) {
   })));
 }
 const providers=[
-  ['Audius',audius],['Deezer',deezer],['Jamendo',jamendo],
+  ['Audius',audius],['Deezer',deezer],['Radio Browser',radioBrowser],
+  ['Internet Archive',internetArchive],['Jamendo',jamendo],
   ['Last.fm',lastfm],['Spotify',spotify],['SoundCloud',soundcloud]
 ];
 export default async function handler(req,res) {
@@ -84,7 +114,7 @@ export default async function handler(req,res) {
     name,
     status:settled[i].status==='fulfilled'?'active':'unavailable',
     count:settled[i].status==='fulfilled'?settled[i].value.items.length:0,
-    configured: name==='Audius'||name==='Deezer'||
+    configured: name==='Audius'||name==='Deezer'||name==='Radio Browser'||name==='Internet Archive'||
       (name==='Jamendo'?!!process.env.JAMENDO_CLIENT_ID:
        name==='Last.fm'?!!process.env.LASTFM_API_KEY:
        name==='Spotify'?!!(process.env.SPOTIFY_CLIENT_ID&&process.env.SPOTIFY_CLIENT_SECRET):

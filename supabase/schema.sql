@@ -13,3 +13,5 @@ drop policy if exists "Users can insert their own SONORA library" on public.user
 create policy "Users can insert their own SONORA library" on public.user_library for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists "Users can update their own SONORA library" on public.user_library;
 create policy "Users can update their own SONORA library" on public.user_library for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update on public.user_library to authenticated;

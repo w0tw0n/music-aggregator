@@ -61,15 +61,12 @@ h2{font-size:17px;margin:0}
 .discovery-pill{background:#22251f;border:1px solid var(--line);color:#d7dacd;padding:8px 10px;font:10px 'DM Mono'}
 .discovery-pill:hover{border-color:var(--green);color:var(--green)}
 .discovery-muted{color:var(--muted);font-size:11px;line-height:1.6}
-.catalog-directory{background:var(--panel);border:1px solid var(--line);padding:16px;margin:18px 0 28px}
-.catalog-directory-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.catalog-directory-head h2{font-size:14px}
-.catalog-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-.catalog-link{display:flex;flex-direction:column;gap:5px;text-decoration:none;background:#22251f;border:1px solid var(--line);padding:12px;color:var(--text)}
-.catalog-link:hover{border-color:var(--green)}
-.catalog-link strong{font:11px 'DM Mono';color:var(--green)}
-.catalog-link small{font-size:10px;line-height:1.4;color:var(--muted)}
-.catalog-warning{font-size:10px;line-height:1.6;color:var(--muted);margin:12px 0 0}
+.catalog-result{background:var(--panel);border:1px solid var(--line);padding:14px;min-width:0}
+.catalog-result h3{font:11px 'DM Mono';color:var(--green);margin:0 0 8px}
+.catalog-result p{font-size:11px;color:var(--muted);line-height:1.5;min-height:32px;margin:0 0 12px}
+.catalog-result a{display:inline-block;color:var(--green);font:10px 'DM Mono';text-decoration:none;border:1px solid var(--line);padding:8px 10px}
+.catalog-result a:hover{border-color:var(--green)}
+.results-subhead{grid-column:1/-1;font:10px 'DM Mono';letter-spacing:1px;color:var(--muted);padding:12px 0 2px;border-top:1px solid var(--line);margin-top:5px}
 .discovery-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .discovery-section-title{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}
 .discovery-section-title h2{font-size:16px}
@@ -138,20 +135,6 @@ h2{font-size:17px;margin:0}
     <button class="chip" onclick="setSource('Radio',this)">RADIO</button>
     <button class="chip" onclick="setSource('YouTube',this)">YOUTUBE</button>
   </div>
-  <section class="catalog-directory" aria-label="External music catalogs">
-    <div class="catalog-directory-head">
-      <h2>EXTERNAL CATALOGS / SEARCH THE PLATFORMS</h2>
-      <small class="source">5 CATALOGS</small>
-    </div>
-    <div class="catalog-links">
-      <a class="catalog-link" id="catalogDeezer" href="https://www.deezer.com/" target="_blank" rel="noopener noreferrer"><strong>DEEZER ↗</strong><small>Pesquisar no catálogo Deezer</small></a>
-      <a class="catalog-link" id="catalogSpotify" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer"><strong>SPOTIFY ↗</strong><small>Pesquisar no catálogo Spotify</small></a>
-      <a class="catalog-link" id="catalogSoundCloud" href="https://soundcloud.com/" target="_blank" rel="noopener noreferrer"><strong>SOUNDCLOUD ↗</strong><small>Descobrir uploads e artistas independentes</small></a>
-      <a class="catalog-link" id="catalogQobuz" href="https://www.qobuz.com/" target="_blank" rel="noopener noreferrer"><strong>QOBUZ ↗</strong><small>Pesquisar no catálogo Qobuz</small></a>
-      <a class="catalog-link" id="catalogTidal" href="https://tidal.com/" target="_blank" rel="noopener noreferrer"><strong>TIDAL ↗</strong><small>Pesquisar no catálogo TIDAL</small></a>
-    </div>
-    <p class="catalog-warning">Estas ligações abrem a pesquisa oficial de cada plataforma. Não reproduzem áudio dentro do SONORA nem contornam requisitos de conta, subscrição, região ou disponibilidade. As fontes com reprodução integrada continuam a ser YouTube, Internet Archive e Radio Browser.</p>
-  </section>
   <div id="discoverPage">
     <div class="sectionhead"><h2 id="resultTitle">FIELD NOTES</h2><small id="resultCount">DISCOVER SOMETHING NEW</small></div>
     <div id="results" class="grid">
@@ -295,24 +278,42 @@ async function searchYouTube(q){
   art:v.thumbnail||'',link:'https://www.youtube.com/watch?v='+encodeURIComponent(v.id)
  }));
 }
-function updateCatalogLinks(){
- const q=$('query').value.trim();
+function catalogSearchTargets(q){
  const encoded=encodeURIComponent(q);
- const urls={
-  catalogDeezer:q?'https://www.deezer.com/search/'+encoded:'https://www.deezer.com/',
-  catalogSpotify:q?'https://open.spotify.com/search/'+encoded:'https://open.spotify.com/',
-  catalogSoundCloud:q?'https://soundcloud.com/search?q='+encoded:'https://soundcloud.com/',
-  catalogQobuz:q?'https://www.qobuz.com/search?q='+encoded:'https://www.qobuz.com/',
-  catalogTidal:q?'https://tidal.com/search?q='+encoded:'https://tidal.com/'
- };
- Object.entries(urls).forEach(([id,url])=>{const el=$(id);if(el)el.href=url;});
+ return [
+  {name:'DEEZER',url:'https://www.deezer.com/search/'+encoded,detail:'Abrir a pesquisa oficial do Deezer'},
+  {name:'SPOTIFY',url:'https://open.spotify.com/search/'+encoded,detail:'Abrir a pesquisa oficial do Spotify'},
+  {name:'SOUNDCLOUD',url:'https://soundcloud.com/search?q='+encoded,detail:'Abrir a pesquisa oficial do SoundCloud'},
+  {name:'QOBUZ',url:'https://www.qobuz.com/search?q='+encoded,detail:'Abrir a pesquisa oficial do Qobuz'},
+  {name:'TIDAL',url:'https://tidal.com/search?q='+encoded,detail:'Abrir a pesquisa oficial do TIDAL'}
+ ];
 }
-$('query').addEventListener('input',updateCatalogLinks);
-updateCatalogLinks();
+function renderCatalogSearchCards(q,target='results'){
+ const el=$(target);
+ if(!el || target!=='results' || !q)return;
+ const heading=document.createElement('div');
+ heading.className='results-subhead';
+ heading.textContent='MORE CATALOGS — OFFICIAL SEARCH';
+ el.appendChild(heading);
+ catalogSearchTargets(q).forEach(item=>{
+  const card=document.createElement('article');
+  card.className='catalog-result';
+  const title=document.createElement('h3');
+  title.textContent=item.name;
+  const detail=document.createElement('p');
+  detail.textContent=item.detail+' · Pesquisa: '+q;
+  const link=document.createElement('a');
+  link.href=item.url;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  link.textContent='OPEN CATALOG ↗';
+  card.append(title,detail,link);
+  el.appendChild(card);
+ });
+}
 async function searchAll(){
  const q=$('query').value.trim();
  if(!q)return;
- updateCatalogLinks();
  saveRecentSearch(q);
  $('resultTitle').textContent='SEARCH RESULTS';
  $('resultCount').textContent='SEARCHING...';
@@ -325,6 +326,7 @@ async function searchAll(){
  currentResults=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
  const errors=settled.filter(x=>x.status==='rejected').length;
  renderResults(currentResults);
+ renderCatalogSearchCards(q);
  renderNamesBySource(currentResults);
  $('resultCount').textContent=currentResults.length+' RESULTS'+(errors?' · '+errors+' SOURCE(S) UNAVAILABLE':'');
 }

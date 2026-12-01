@@ -238,8 +238,20 @@ let playQueue=[],queueIndex=-1,shuffleEnabled=false,repeatEnabled=false,currentT
 const audio=document.getElementById('mainAudio');
 const youtubeFrame=document.getElementById('youtubeFrame');
 const soundcloudFrame=document.getElementById('soundcloudFrame');
-let soundcloudWidget=null;
+let soundcloudWidget=null,playerVolume=0.8,playerMuted=false;
 const $=id=>document.getElementById(id);
+function setPlayerVolume(v){
+ playerVolume=Math.max(0,Math.min(1,Number(v)));playerMuted=playerVolume===0;
+ audio.volume=playerVolume;audio.muted=playerMuted;
+ if(soundcloudWidget)soundcloudWidget.setVolume(Math.round(playerVolume*100));
+ $('volumeControl').value=String(playerVolume);
+ $('muteBtn').textContent=playerMuted?'◖×':'◖))';
+}
+function toggleMute(){
+ playerMuted=!playerMuted;audio.muted=playerMuted;
+ if(soundcloudWidget)soundcloudWidget.setVolume(playerMuted?0:Math.round(playerVolume*100));
+ $('muteBtn').textContent=playerMuted?'◖×':'◖))';
+}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setSource(s,button){
  sourceFilter=s;
@@ -542,7 +554,7 @@ function playTrack(id){
  if(!t)return;
  currentTrack=t;
  if(queueIndex<0)queueIndex=playQueue.findIndex(x=>x.id===id);
- audio.pause();
+ audio.pause();audio.volume=playerVolume;audio.muted=playerMuted;
  audio.removeAttribute('src');
  audio.load();
  youtubeFrame.src='about:blank';
@@ -571,6 +583,8 @@ function playTrack(id){
    soundcloudWidget.bind(SC.Widget.Events.PLAY,()=>$('playerStatus').textContent='A REPRODUZIR · SOUNDCLOUD');
    soundcloudWidget.bind(SC.Widget.Events.PAUSE,()=>$('playerStatus').textContent='PAUSADO · SOUNDCLOUD');
    soundcloudWidget.bind(SC.Widget.Events.FINISH,()=>playNext());
+   soundcloudWidget.bind(SC.Widget.Events.PLAY_PROGRESS,d=>{if(d.duration){$('progressControl').value=(d.currentPosition/d.duration)*100;$('elapsedTime').textContent=fmtTime(d.currentPosition/1000);$('durationTime').textContent=fmtTime(d.duration/1000);}});
+   soundcloudWidget.setVolume(Math.round(playerVolume*100));
   }
   $('playerStatus').textContent='A ABRIR SOUNDCLOUD...';
  }else if(t.stream){
@@ -594,8 +608,10 @@ function togglePlayback(){
  if(audio.src){if(audio.paused)audio.play().catch(()=>{});else audio.pause();}
  else if(currentTrack&&currentTrack.source==='YouTube'){$('playerStatus').textContent='CONTROLO PELO LEITOR YOUTUBE';}
 }
-function seekTrack(value){if(audio.duration)audio.currentTime=(Number(value)/100)*audio.duration;}
+function seekTrack(value){const pct=Math.max(0,Math.min(100,Number(value)))/100;if(currentTrack&&currentTrack.source==='SoundCloud'&&soundcloudWidget){soundcloudWidget.getDuration(d=>{if(d>0)soundcloudWidget.seekTo(pct*d);});return;}if(audio.duration)audio.currentTime=pct*audio.duration;}
 function fmtTime(sec){if(!Number.isFinite(sec))return '0:00';return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');}
+audio.volume=playerVolume;
+$('volumeControl').value=String(playerVolume);
 audio.addEventListener('timeupdate',()=>{
  if(audio.duration){$('progressControl').value=(audio.currentTime/audio.duration)*100;$('elapsedTime').textContent=fmtTime(audio.currentTime);$('durationTime').textContent=fmtTime(audio.duration);}
 });

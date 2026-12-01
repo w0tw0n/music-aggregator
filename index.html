@@ -70,7 +70,7 @@
 <aside class="right-rail">
   <section class="rail-card"><h3>⌂ &nbsp; A Minha Biblioteca <span class="see-all" onclick="showPage('library',null)">Ver tudo ›</span></h3><div class="rail-link"><span>♡ &nbsp; Músicas favoritas</span><span id="railFavCount">0</span></div><div class="rail-link"><span>♫ &nbsp; Playlists</span><span id="railPlaylistCount">0</span></div><div class="rail-link"><span>◉ &nbsp; Álbuns guardados</span><span>0</span></div><div class="rail-link"><span>♙ &nbsp; Artistas seguidos</span><span>0</span></div></section>
   <section class="rail-card"><h3>▥ &nbsp; Estatísticas de Audição</h3><div class="stat-switch"><span>7 dias</span><span>30 dias</span><span>Sempre</span></div><div class="stat-big" id="railPlays">0</div><div class="stat-caption">Reproduções registadas</div><div class="bars"><i style="height:16%"></i><i style="height:30%"></i><i style="height:54%"></i><i style="height:24%"></i><i style="height:42%"></i><i style="height:73%"></i><i style="height:100%"></i></div><div class="days"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div></section>
-  <section class="rail-card"><h3>▤ &nbsp; Fontes e Catálogos</h3><div class="source-row"><b>▶ YouTube</b><small class="ok">✓ Reprodução integrada</small></div><div class="source-row"><b>▤ Internet Archive</b><small class="ok">✓ Reprodução integrada</small></div><div class="source-row"><b>◉ Rádios</b><small>Rádio online</small></div><div class="side-divider"></div><div class="source-row"><b>◉ Deezer</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◉ Spotify</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◉ SoundCloud</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◉ Qobuz</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◈ TIDAL</b><small>Pesquisa no catálogo ↗</small></div></section>
+  <section class="rail-card"><h3>▤ &nbsp; Fontes e Catálogos</h3><div class="source-row"><b>▶ YouTube</b><small class="ok">✓ Reprodução integrada</small></div><div class="source-row"><b>▤ Internet Archive</b><small class="ok">✓ Reprodução integrada</small></div><div class="source-row"><b>◉ Rádios</b><small>Rádio online</small></div><div class="side-divider"></div><div class="source-row"><b>♫ Audius</b><small class="ok">✓ Pesquisa e streaming integrados</small></div><div class="source-row"><b>◉ Deezer</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◉ Spotify</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◉ SoundCloud</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◉ Qobuz</b><small>Pesquisa no catálogo ↗</small></div><div class="source-row"><b>◈ TIDAL</b><small>Pesquisa no catálogo ↗</small></div></section>
 </aside>
 </div>
 <div class="player">
@@ -218,6 +218,21 @@ async function searchRadio(q){
  }
  throw lastError||new Error('Radio Browser indisponível');
 }
+async function searchAudius(q){
+ const u=new URL('https://api.audius.co/v1/tracks/search');
+ u.searchParams.set('query',q);
+ u.searchParams.set('limit','15');
+ u.searchParams.set('sort_method','relevant');
+ const j=await json(u);
+ return (j.data||[]).filter(t=>t.id&&t.is_streamable!==false).map(t=>({
+  id:'aud-'+t.id,source:'Audius',title:t.title||'Sem título',
+  artist:t.user?.name||t.user?.handle||'Artista Audius',
+  channel:t.user?.handle||'',art:t.artwork?.['480x480']||t.artwork?.['150x150']||'',
+  stream:'https://api.audius.co/v1/tracks/'+encodeURIComponent(t.id)+'/stream',
+  link:t.permalink||'https://audius.co/',duration:Number(t.duration)||0,
+  audiusId:t.id
+ }));
+}
 async function searchYouTube(q){
  const data=await json('/api/youtube?q='+encodeURIComponent(q));
  return (data.results||[]).filter(v=>v.id).map(v=>({
@@ -270,6 +285,7 @@ async function searchAll(){
  if(sourceFilter==='all'||sourceFilter==='Archive')jobs.push(searchArchive(q));
  if(sourceFilter==='all'||sourceFilter==='Radio')jobs.push(searchRadio(q));
  if(sourceFilter==='all'||sourceFilter==='YouTube')jobs.push(searchYouTube(q));
+ if(sourceFilter==='all'||sourceFilter==='Audius')jobs.push(searchAudius(q));
  const settled=await Promise.allSettled(jobs);
  currentResults=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
  playQueue=currentResults.slice();queueIndex=-1;renderQueue();

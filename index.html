@@ -4,577 +4,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10110e">
-<title>SONORA — Independent Music Archive</title>
+<title>SONORA — Underground Music Discovery</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-:root{
- --bg:#10110e;--panel:#191b17;--panel2:#22251e;
- --text:#f0f0e8;--muted:#92958a;--accent:#c5f36b;
- --line:#34372e;--red:#e66c54;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#10110f;--panel:#191b18;--panel2:#22251f;--text:#f2f2e9;--muted:#92988b;--green:#c5f36b;--line:#34382e}
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:'DM Sans',sans-serif;padding-bottom:105px;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;padding-bottom:105px}
 button,input{font:inherit}
 button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-.sidebar{
- position:fixed;inset:0 auto 0 0;width:205px;
- background:#141510;border-right:1px solid var(--line);
- padding:25px 17px;z-index:20;overflow-y:auto;
-}
-.logo{
- font:700 29px 'Space Grotesk';letter-spacing:-2px;
- margin-bottom:5px;
-}
-.logo span{color:var(--accent)}
-.logo small{
- display:block;font:10px 'DM Mono';letter-spacing:3px;
- color:var(--muted);margin-top:3px;
-}
-.edition{
- font:9px 'DM Mono';color:var(--accent);
- letter-spacing:1.5px;margin:17px 0 37px;
-}
-.navlabel{
- font:9px 'DM Mono';color:var(--muted);
- letter-spacing:2px;margin:25px 0 9px;
-}
-.navitem{
- display:block;width:100%;text-align:left;background:none;
- border:1px solid transparent;color:#b5b7ad;
- padding:11px 10px;border-radius:4px;
- margin:3px 0;font-size:12px;
-}
-.navitem:hover,.navitem.active{
- background:#25291e;border-color:#424a32;color:var(--accent);
-}
-.side-source{
- display:flex;align-items:center;gap:9px;
-}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
-.side-note{
- border:1px solid var(--line);padding:12px;margin-top:35px;
- font:9px/1.8 'DM Mono';color:var(--muted);
-}
-.side-note strong{color:var(--accent)}
-.main{
- margin-left:205px;padding:27px clamp(22px,5vw,70px) 45px;
- max-width:1700px;
-}
-.top{
- display:flex;align-items:center;justify-content:space-between;
- border-bottom:1px solid var(--line);padding-bottom:17px;
- margin-bottom:36px;
-}
-.eyebrow{
- font:10px 'DM Mono';letter-spacing:2px;color:var(--accent);
-}
-.status{
- font:9px 'DM Mono';color:var(--muted);
- border:1px solid var(--line);padding:8px 11px;
-}
-.hero{max-width:900px}
-.hero-kicker{
- font:10px 'DM Mono';letter-spacing:2px;color:var(--accent);
-}
-h1{
- font:700 clamp(42px,6vw,76px)/.98 'Space Grotesk';
- letter-spacing:-4px;margin:17px 0 14px;
- text-transform:uppercase;
-}
-h1 span{color:var(--accent)}
-.subtitle{
- color:#a5a79d;font-size:13px;line-height:1.7;
- max-width:580px;
-}
-.searchbox{
- display:flex;gap:10px;background:var(--panel);
- border:1px solid #44483a;padding:7px;
- max-width:850px;margin:28px 0 13px;
-}
-.searchbox:focus-within{border-color:var(--accent)}
-.searchbox input{
- flex:1;min-width:0;background:none;border:0;outline:0;
- color:var(--text);padding:11px;font-size:13px;
-}
-.searchbox button{
- background:var(--accent);color:#15170f;border:0;
- padding:0 20px;font-size:11px;font-weight:800;
- text-transform:uppercase;
-}
-.filters{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 34px}
-.chip{
- background:transparent;border:1px solid var(--line);
- color:var(--muted);padding:8px 13px;
- font:10px 'DM Mono';border-radius:2px;
-}
-.chip.active,.chip:hover{border-color:var(--accent);color:var(--accent)}
-.section-head{
- display:flex;justify-content:space-between;align-items:end;
- border-bottom:1px solid var(--line);padding-bottom:12px;
- margin:32px 0 17px;
-}
-.section-head h2{
- font:600 19px 'Space Grotesk';margin:0;
-}
-.section-head span{font:9px 'DM Mono';color:var(--muted)}
-.discovery{
- display:grid;grid-template-columns:1.5fr 1fr 1fr;
- gap:10px;margin-bottom:32px;
-}
-.discovery button{
- min-height:86px;text-align:left;padding:15px;
- background:var(--panel);border:1px solid var(--line);
- color:var(--text);position:relative;
-}
-.discovery button:hover{border-color:var(--accent)}
-.discovery small{
- display:block;font:9px 'DM Mono';color:var(--accent);
- margin-bottom:9px;
-}
-.discovery strong{font:600 13px 'Space Grotesk'}
-.discovery button:first-child{background:#24291b}
-.results{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:13px;
-}
-.card{
- background:var(--panel);border:1px solid var(--line);
- padding:9px;min-width:0;transition:border-color .15s;
-}
-.card:hover{border-color:#798c4b}
-.cover{
- width:100%;aspect-ratio:1;overflow:hidden;
- background:linear-gradient(145deg,#303529,#171914);
- position:relative;
-}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover.no-image:after{
- content:"SONORA";position:absolute;bottom:12px;left:12px;
- font:700 19px 'Space Grotesk';letter-spacing:-1px;
- color:#c5f36b;opacity:.65;
-}
-.cover.no-image:before{
- content:"◉";position:absolute;top:15px;right:15px;
- color:#c5f36b;font-size:22px;opacity:.5;
-}
-.card h3{
- font-size:12px;margin:11px 0 4px;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.card p{
- font-size:10px;color:var(--muted);margin:0;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.card-meta{
- display:flex;align-items:center;justify-content:space-between;
- margin-top:12px;gap:5px;
-}
-.source{
- font:9px 'DM Mono';color:var(--accent);
-}
-.card-actions{
- display:flex;align-items:center;justify-content:space-between;
- gap:5px;margin-top:9px;
-}
-.playbtn{
- background:var(--accent);color:#171a10;border:0;
- padding:7px 11px;font-size:10px;font-weight:800;
- border-radius:2px;
-}
-.favbtn{
- background:transparent;border:1px solid var(--line);
- color:var(--muted);padding:6px 8px;
- font-size:10px;border-radius:2px;
-}
-.favbtn.saved{color:var(--accent);border-color:#697d42}
-.openlink{font:10px 'DM Mono';color:var(--accent)}
-.empty{
- grid-column:1/-1;text-align:center;padding:35px 20px;
- border:1px dashed var(--line);background:var(--panel);
- color:var(--muted);font:11px 'DM Mono';line-height:1.8;
-}
-.notice{
- margin-top:35px;padding:14px 0;border-top:1px solid var(--line);
- font:10px/1.8 'DM Mono';color:var(--muted);
-}
-.notice strong{color:var(--accent)}
-.player{
- position:fixed;bottom:0;left:205px;right:0;min-height:88px;
- background:#191b17;border-top:1px solid #44483a;z-index:30;
- display:flex;align-items:center;padding:11px 25px;gap:14px;
-}
-.playerart{
- width:58px;height:58px;flex-shrink:0;
- background:linear-gradient(145deg,#303529,#171914);
- position:relative;overflow:hidden;
-}
-.playerart img{width:100%;height:100%;object-fit:cover;display:none}
-.playerart.has-image img{display:block}
-.playerart:after{
- content:"S.";position:absolute;inset:0;display:grid;
- place-items:center;font:700 24px 'Space Grotesk';
- color:var(--accent);
-}
-.playerart.has-image:after{display:none}
-.playerinfo{min-width:0;flex:1}
-.playerinfo strong{
- display:block;font-size:12px;white-space:nowrap;
- overflow:hidden;text-overflow:ellipsis;
-}
-.playerinfo span{font:9px 'DM Mono';color:var(--muted)}
-.controls button{
- background:var(--accent);border:0;color:#14170e;
- width:38px;height:38px;border-radius:50%;font-size:15px;
-}
-.player small{font:9px 'DM Mono';color:var(--muted);min-width:90px;text-align:right}
-.player audio{display:none}
-@media(max-width:1150px){
- .results{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:800px){
- .sidebar{width:165px;padding:20px 11px}
- .main{margin-left:165px;padding:22px 18px}
- .player{left:165px;padding:10px 14px}
- .results{grid-template-columns:repeat(2,minmax(0,1fr))}
- .discovery{grid-template-columns:1fr 1fr}
- .discovery button:first-child{grid-column:1/-1}
- h1{letter-spacing:-2px}
-}
-@media(max-width:560px){
- body{padding-bottom:90px}
- .sidebar{
-  position:relative;width:auto;height:auto;
-  display:flex;align-items:center;gap:13px;
-  padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);
- }
- .logo{font-size:23px;margin:0}
- .logo small,.edition,.navlabel,.side-note{display:none}
- .sidebar nav{display:flex;gap:3px;margin-left:auto}
- .navitem{width:auto;padding:8px 9px;margin:0;font-size:10px}
- .side-source{display:none}
- .main{margin:0;padding:20px 14px}
- .top{margin-bottom:26px}
- h1{font-size:43px;letter-spacing:-2px}
- .subtitle{font-size:12px}
- .searchbox button{padding:0 12px}
- .results{gap:8px}
- .card{padding:7px}
- .card h3{font-size:11px}
- .discovery{gap:7px}
- .discovery button{min-height:75px;padding:10px}
- .player{left:0;padding:9px 12px;min-height:76px}
- .playerart{width:47px;height:47px}
- .player small{min-width:auto;font-size:8px}
- .playerinfo strong{font-size:11px}
- .playerinfo span{font-size:8px}
-}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:#151713;border-right:1px solid var(--line);padding:24px 17px;position:fixed;inset:0 auto 0 0;width:220px}
+.logo{font-size:27px;font-weight:700;letter-spacing:-2px}.logo span{color:var(--green)}
+.sub{font:10px 'DM Mono';letter-spacing:3px;color:var(--muted);margin-top:3px}
+.tagline{font:10px 'DM Mono';color:var(--green);margin:24px 0 36px;letter-spacing:1px}
+.navlabel{font:10px 'DM Mono';color:var(--muted);letter-spacing:2px;margin:27px 0 12px}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;color:#c3c6b9;padding:12px;border-radius:4px;margin:4px 0}
+.nav.active,.nav:hover{background:#272c20;color:var(--green)}
+.sidebox{border:1px solid var(--line);padding:13px;margin-top:35px;font:10px/1.7 'DM Mono';color:var(--muted)}
+main{grid-column:2;padding:30px clamp(22px,5vw,70px);max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;font:10px 'DM Mono';letter-spacing:2px;color:var(--green)}
+.status{color:var(--muted);border:1px solid var(--line);padding:8px 12px}
+.eyebrow{font:10px 'DM Mono';letter-spacing:2px;color:var(--green);margin-top:38px}
+h1{font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-4px;margin:20px 0;max-width:800px}
+h1 span{color:var(--green)}
+.intro{color:#a7aa9e;max-width:600px;line-height:1.7;font-size:14px}
+.search{display:flex;margin-top:28px;border:1px solid #414637;background:var(--panel);padding:8px;max-width:900px}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:white;padding:12px;font-size:14px}
+.primary{background:var(--green);color:#111;border:0;padding:13px 22px;font:500 11px 'DM Mono';letter-spacing:1px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 35px}
+.chip{background:transparent;color:#aeb3a4;border:1px solid var(--line);padding:9px 13px;font:10px 'DM Mono'}
+.chip.active,.chip:hover{border-color:var(--green);color:var(--green)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:13px;margin:30px 0 17px}
+h2{font-size:17px;margin:0}
+.sectionhead small{font:9px 'DM Mono';color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);padding:12px;min-width:0}
+.art{width:100%;aspect-ratio:1;background:var(--panel2);object-fit:cover;display:block;margin-bottom:12px}
+.card h3{font-size:14px;margin:0 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p{font-size:11px;color:var(--muted);margin:0 0 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.source{font:9px 'DM Mono';color:var(--green);text-transform:uppercase}
+.play{background:var(--green);border:0;border-radius:30px;padding:8px 14px;color:#10110f;font-size:11px;font-weight:700}
+.empty{border:1px dashed var(--line);padding:50px 20px;text-align:center;color:var(--muted);font-size:13px}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin-top:14px}
+.radioinfo{font:10px 'DM Mono';color:var(--muted);margin-top:6px}
+.player{position:fixed;bottom:0;left:220px;right:0;background:#191c17;border-top:1px solid #414637;min-height:92px;padding:15px 28px;display:flex;align-items:center;gap:18px;z-index:5}
+.playerart{width:54px;height:54px;background:#282d22;object-fit:cover}
+.playertext{min-width:0;flex:1}.playertext strong{font-size:13px;display:block}.playertext small{font:10px 'DM Mono';color:var(--muted)}
+#playerStatus{font:9px 'DM Mono';color:var(--green);margin-right:15px}
+#mainAudio{width:min(310px,30vw);height:34px}
+.hidden{display:none!important}
+@media(max-width:700px){.layout{display:block}aside{position:relative;width:100%;height:auto;padding:14px 18px;border-right:0;border-bottom:1px solid var(--line)}.tagline,.sidebox,.navlabel{display:none}.nav{display:inline-block;width:auto;margin-top:12px;padding:8px}main{padding:20px}.player{left:0;padding:12px}.playerart{width:42px;height:42px}#mainAudio{width:120px}h1{letter-spacing:-2px}.top{font-size:9px}}
 </style>
 </head>
 <body>
-
-<aside class="sidebar">
- <div>
-  <div class="logo">sono<span>ra.</span><small>MUSIC DISCOVERY</small></div>
-  <div class="edition">INDEPENDENT ARCHIVE / 003</div>
- </div>
- <nav>
+<div class="layout">
+<aside>
+  <div class="logo">sonora<span>.</span></div>
+  <div class="sub">MUSIC DISCOVERY</div>
+  <div class="tagline">INDEPENDENT ARCHIVE / 004</div>
   <div class="navlabel">EXPLORE</div>
-  <button class="navitem active" onclick="home()">⌂ &nbsp; Discover</button>
-  <button class="navitem" onclick="focusSearch()">⌕ &nbsp; Search</button>
+  <button class="nav active" onclick="showPage('discover',this)">⌂ Discover</button>
+  <button class="nav" onclick="showPage('search',this)">⌕ Search</button>
   <div class="navlabel">YOUR COLLECTION</div>
-  <button class="navitem" onclick="showFavorites()">♡ &nbsp; Favorites</button>
+  <button class="nav" onclick="showPage('favorites',this)">♡ Favorites</button>
   <div class="navlabel">SOURCES</div>
-  <button class="navitem side-source" onclick="chooseSource('audius')"><i class="dot"></i>Audius</button>
-  <button class="navitem side-source" onclick="chooseSource('apple')"><i class="dot"></i>Apple Music</button>
- </nav>
- <div class="side-note">
-  <strong>SONORA / 003</strong><br>
-  Independent sounds.<br>
-  No boundaries. No noise.
- </div>
+  <button class="nav" onclick="setSource('all')">● All streaming sources</button>
+  <div class="sidebox"><b style="color:var(--green)">SONORA / 004</b><br>Independent sounds.<br>No accounts. No subscriptions.<br>No downloads.</div>
 </aside>
-
-<main class="main">
- <div class="top">
-  <span class="eyebrow">AN OPEN MUSIC EXPERIENCE</span>
-  <span class="status">● SYSTEM / 003</span>
- </div>
-
- <section class="hero">
-  <div class="hero-kicker">INDEPENDENT MUSIC / GLOBAL SOUNDS</div>
+<main>
+  <div class="top"><span>AN OPEN MUSIC EXPERIENCE</span><span class="status">● SYSTEM / 004</span></div>
+  <div class="eyebrow">INDEPENDENT MUSIC / GLOBAL SOUNDS</div>
   <h1>OUTSIDE<br>THE <span>MAINSTREAM.</span></h1>
-  <p class="subtitle">
-   Explore independent artists, forgotten sounds and music from across the underground.
-   One search. Multiple musical worlds.
-  </p>
-
-  <form class="searchbox" id="searchForm">
-   <input id="query" type="search" placeholder="Artist, track, album, sound..." autocomplete="off">
-   <button type="submit">Search ↗</button>
-  </form>
-
-  <div class="filters">
-   <button class="chip active" data-source="all" onclick="setSource('all',this)">ALL SOURCES</button>
-   <button class="chip" data-source="audius" onclick="setSource('audius',this)">AUDIUS</button>
-   <button class="chip" data-source="apple" onclick="setSource('apple',this)">APPLE MUSIC</button>
+  <p class="intro">Discover independent artists, forgotten recordings, underground sounds and online radio. Search multiple open music sources from one place.</p>
+  <div class="search">
+    <input id="query" placeholder="Artist, track, album, sound..." onkeydown="if(event.key==='Enter')searchAll()">
+    <button class="primary" onclick="searchAll()">SEARCH ↗</button>
   </div>
- </section>
-
- <div class="section-head">
-  <h2 id="resultTitle">FIELD NOTES</h2>
-  <span id="resultCount">DISCOVER SOMETHING NEW</span>
- </div>
-
- <div class="discovery" id="discovery">
-  <button onclick="quickSearch('Portuguese independent music')">
-   <small>01 / LOCAL SCENE</small><strong>Portuguese underground ↗</strong>
-  </button>
-  <button onclick="quickSearch('Post punk')">
-   <small>02 / SOUND</small><strong>Post-punk ↗</strong>
-  </button>
-  <button onclick="quickSearch('Experimental electronic')">
-   <small>03 / EXPLORE</small><strong>Experimental ↗</strong>
-  </button>
- </div>
-
- <div class="results" id="results">
-  <div class="empty">YOUR NEXT DISCOVERY IS OUT THERE.<br>SEARCH AN ARTIST, TRACK OR MUSICAL STYLE.</div>
- </div>
-
- <div class="notice">
-  <strong>SONORA / INDEPENDENT MUSIC ARCHIVE</strong><br>
-  Audius offers independent music discovery and streaming where available.
-  Apple catalog results provide metadata and links to Apple Music.
-  Playback and availability depend on each provider's conditions.
- </div>
+  <div class="filters">
+    <button class="chip active" onclick="setSource('all',this)">ALL SOURCES</button>
+    <button class="chip" onclick="setSource('Audius',this)">AUDIUS</button>
+    <button class="chip" onclick="setSource('Archive',this)">INTERNET ARCHIVE</button>
+    <button class="chip" onclick="setSource('Radio',this)">RADIO</button>
+  </div>
+  <div id="discoverPage">
+    <div class="sectionhead"><h2 id="resultTitle">FIELD NOTES</h2><small id="resultCount">DISCOVER SOMETHING NEW</small></div>
+    <div id="results" class="grid">
+      <div class="empty" style="grid-column:1/-1">Search for an artist, track or recording to explore the open music web.</div>
+    </div>
+    <p class="note">Audius and Internet Archive provide searchable audio. Radio Browser provides live radio streams. Archive recordings may have different rights and usage conditions; check the item's rights information.</p>
+  </div>
+  <div id="favoritesPage" class="hidden">
+    <div class="sectionhead"><h2>YOUR FAVORITES</h2><small>STORED IN THIS BROWSER</small></div>
+    <div id="favoriteResults" class="grid"></div>
+  </div>
 </main>
-
-<div class="player">
- <div class="playerart" id="playerArt">
-  <img id="playerImage" alt="">
- </div>
- <div class="playerinfo">
-  <strong id="playerTitle">SONORA PLAYER</strong>
-  <span id="playerArtist">Select an Audius track to listen</span>
- </div>
- <div class="controls">
-  <button id="playPause" onclick="togglePlay()" aria-label="Play or pause">▶</button>
- </div>
- <small id="playerStatus">READY / 003</small>
- <audio id="audio" preload="none"></audio>
 </div>
-
+<div class="player">
+  <img id="playerArt" class="playerart" alt="">
+  <div class="playertext"><strong id="playerTitle">SONORA PLAYER</strong><small id="playerArtist">Select a track to listen</small></div>
+  <span id="playerStatus">READY / 004</span>
+  <audio id="mainAudio" controls preload="none"></audio>
+</div>
 <script>
-const API='https://api.audius.co/v1';
-const results=document.getElementById('results');
-const audio=document.getElementById('audio');
-let currentSource='all';
-let lastResults=[];
-let favorites=JSON.parse(localStorage.getItem('sonoraFavorites')||'[]');
-
-function setSource(source,button){
- currentSource=source;
- document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
+const AUDIUS='https://api.audius.co/v1';
+let sourceFilter='all',currentResults=[],favorites=JSON.parse(localStorage.getItem('sonoraFavorites')||'[]');
+const audio=document.getElementById('mainAudio');
+const $=id=>document.getElementById(id);
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setSource(s,button){
+ sourceFilter=s;
+ document.querySelectorAll('.filters .chip').forEach(x=>x.classList.remove('active'));
  if(button)button.classList.add('active');
- const term=document.getElementById('query').value.trim();
- if(term)searchMusic(term);
+ if($('query').value.trim())searchAll();
 }
-function chooseSource(source){
- const button=document.querySelector('[data-source="'+source+'"]');
- setSource(source,button);
- document.getElementById('query').focus();
+function showPage(p,button){
+ $('discoverPage').classList.toggle('hidden',p==='favorites');
+ $('favoritesPage').classList.toggle('hidden',p!=='favorites');
+ document.querySelectorAll('aside .nav').forEach(x=>x.classList.remove('active'));
+ if(button)button.classList.add('active');
+ if(p==='favorites')renderFavorites();
 }
-function focusSearch(){document.getElementById('query').focus()}
-function home(){
- document.getElementById('resultTitle').textContent='FIELD NOTES';
- document.getElementById('resultCount').textContent='DISCOVER SOMETHING NEW';
- document.getElementById('discovery').style.display='grid';
- results.innerHTML='<div class="empty">YOUR NEXT DISCOVERY IS OUT THERE.<br>SEARCH AN ARTIST, TRACK OR MUSICAL STYLE.</div>';
+async function json(url){
+ const r=await fetch(url);
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ return r.json();
 }
-function quickSearch(term){
- document.getElementById('query').value=term;
- searchMusic(term);
+async function searchAudius(q){
+ const u=new URL(AUDIUS+'/tracks/search');
+ u.searchParams.set('query',q);u.searchParams.set('limit','24');
+ const j=await json(u);
+ return (j.data||[]).map(t=>({
+  id:'aud-'+t.id,source:'Audius',title:t.title,artist:t.user?.name||'Unknown artist',
+  art:t.artwork?.'150x150'||t.artwork?.'480x480'||'',duration:t.duration||0,
+  stream:AUDIUS+'/tracks/'+encodeURIComponent(t.id)+'/stream',
+  link:'https://audius.co'+(t.permalink||''),raw:t
+ }));
 }
-document.getElementById('searchForm').addEventListener('submit',e=>{
- e.preventDefault();
- searchMusic(document.getElementById('query').value.trim());
-});
-
-async function searchMusic(term){
- if(!term)return;
- document.getElementById('discovery').style.display='none';
- document.getElementById('resultTitle').textContent='SEARCH RESULTS';
- document.getElementById('resultCount').textContent='SEARCHING...';
- results.innerHTML='<div class="empty">SEARCHING AVAILABLE MUSIC CATALOGS...</div>';
- let tracks=[];
- let errors=[];
-
- if(currentSource==='all'||currentSource==='audius'){
+async function searchArchive(q){
+ const u=new URL('https://archive.org/advancedsearch.php');
+ u.searchParams.set('q','mediatype:audio AND "'+q.replace(/["\\]/g,' ')+'"');
+ ['identifier','title','creator','year'].forEach(f=>u.searchParams.append('fl[]',f));
+ u.searchParams.set('rows','18');u.searchParams.set('output','json');
+ const j=await json(u);
+ const docs=j.response?.docs||[];
+ const items=await Promise.all(docs.slice(0,12).map(async d=>{
   try{
-   const url=API+'/tracks/search?query='+encodeURIComponent(term)+'&limit=24';
-   const response=await fetch(url);
-   if(!response.ok)throw new Error('Audius response '+response.status);
-   const data=await response.json();
-   tracks.push(...(data.data||[]).map(t=>({...t,source:'audius'})));
-  }catch(e){errors.push('Audius: '+e.message)}
- }
-
- if(currentSource==='all'||currentSource==='apple'){
+   const m=await json('https://archive.org/metadata/'+encodeURIComponent(d.identifier));
+   const files=m.files||[];
+   const f=files.find(x=>x.name&&/\.(mp3|ogg|oga)$/i.test(x.name)&&!x.source?.includes('derivative'));
+   if(!f)return null;
+   return {id:'ia-'+d.identifier+'-'+f.name,source:'Archive',title:d.title||f.title||d.identifier,
+    artist:d.creator||'Internet Archive',art:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),
+    stream:'https://archive.org/download/'+encodeURIComponent(d.identifier)+'/'+f.name.split('/').map(encodeURIComponent).join('/'),
+    link:'https://archive.org/details/'+encodeURIComponent(d.identifier),duration:0};
+  }catch(e){return null;}
+ }));
+ return items.filter(Boolean);
+}
+async function searchRadio(q){
+ const hosts=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+ let lastError;
+ for(const host of hosts){
   try{
-   const url='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&country=pt&limit=24';
-   const response=await fetch(url);
-   if(!response.ok)throw new Error('Apple response '+response.status);
-   const data=await response.json();
-   tracks.push(...(data.results||[]).filter(t=>t.kind==='song').map(t=>({...t,source:'apple'})));
-  }catch(e){errors.push('Apple: '+e.message)}
+   const u=new URL(host+'/json/stations/search');
+   u.searchParams.set('name',q);u.searchParams.set('limit','15');
+   u.searchParams.set('hidebroken','true');u.searchParams.set('order','votes');u.searchParams.set('reverse','true');
+   const j=await json(u);
+   return (j||[]).filter(s=>s.url_resolved&&s.lastcheckok===1).map(s=>({
+    id:'radio-'+s.stationuuid,source:'Radio',title:s.name,artist:[s.country,s.tags].filter(Boolean).join(' · '),
+    art:s.favicon||'',stream:s.url_resolved,link:s.homepage||'https://www.radio-browser.info/',duration:0
+   }));
+  }catch(e){lastError=e;}
  }
-
- lastResults=tracks;
- document.getElementById('resultCount').textContent=tracks.length+' RESULTS FOUND';
- if(!tracks.length){
-  results.innerHTML='<div class="empty">NO RESULTS FOUND.<br>'+(errors.length?'A SOURCE COULD NOT BE REACHED. TRY AGAIN.':'TRY ANOTHER SEARCH.')+'</div>';
-  return;
- }
- renderTracks(tracks);
+ throw lastError||new Error('Radio Browser indisponível');
 }
-
-function renderTracks(tracks){
- results.innerHTML='';
- tracks.forEach(t=>{
-  const isAudius=t.source==='audius';
-  const title=isAudius?t.title:t.trackName;
-  const artist=isAudius?(t.user?.name||'Audius artist'):t.artistName;
-  const image=isAudius?
-   (t.artwork?._480x480||t.artwork?._1000x1000||''):
-   (t.artworkUrl100||'');
-  const id=isAudius?t.id:t.trackId;
-  const card=document.createElement('article');
-  card.className='card';
-
-  const cover=document.createElement('div');
-  cover.className='cover'+(image?'':' no-image');
-  if(image){
-   const img=document.createElement('img');
-   img.src=image;img.alt='';img.loading='lazy';
-   img.onerror=()=>{img.remove();cover.classList.add('no-image')};
-   cover.appendChild(img);
-  }
-
-  const heading=document.createElement('h3');
-  heading.textContent=title||'Untitled';
-  const artistText=document.createElement('p');
-  artistText.textContent=artist||'Unknown artist';
-
-  const meta=document.createElement('div');
-  meta.className='card-meta';
-  const source=document.createElement('span');
-  source.className='source';
-  source.textContent=isAudius?'AUDIUS':'APPLE MUSIC';
-  meta.appendChild(source);
-
-  const actions=document.createElement('div');
-  actions.className='card-actions';
-
-  const fav=document.createElement('button');
-  fav.className='favbtn';
-  const isSaved=()=>favorites.some(f=>f.id===id&&f.source===t.source);
-  function updateFav(){
-   fav.textContent=isSaved()?'♥ SAVED':'♡ SAVE';
-   fav.classList.toggle('saved',isSaved());
-  }
-  updateFav();
-  fav.onclick=()=>{
-   const exists=isSaved();
-   favorites=exists?
-    favorites.filter(f=>!(f.id===id&&f.source===t.source)):
-    [...favorites,{id,source:t.source,title,artist,image,track:t}];
-   localStorage.setItem('sonoraFavorites',JSON.stringify(favorites));
-   updateFav();
-  };
-
-  if(isAudius){
-   const play=document.createElement('button');
-   play.className='playbtn';
-   play.textContent='▶ PLAY';
-   play.onclick=()=>playTrack(t);
-   actions.append(play,fav);
-  }else{
-   const link=document.createElement('a');
-   link.className='openlink';
-   link.textContent='OPEN ↗';
-   link.href=t.trackViewUrl||'https://music.apple.com/';
-   link.target='_blank';link.rel='noopener noreferrer';
-   actions.append(link,fav);
-  }
-
-  card.append(cover,heading,artistText,meta,actions);
-  results.appendChild(card);
- });
+async function searchAll(){
+ const q=$('query').value.trim();
+ if(!q)return;
+ $('resultTitle').textContent='SEARCH RESULTS';
+ $('resultCount').textContent='SEARCHING...';
+ $('results').innerHTML='<div class="empty" style="grid-column:1/-1">Searching open music sources...</div>';
+ const jobs=[];
+ if(sourceFilter==='all'||sourceFilter==='Audius')jobs.push(searchAudius(q));
+ if(sourceFilter==='all'||sourceFilter==='Archive')jobs.push(searchArchive(q));
+ if(sourceFilter==='all'||sourceFilter==='Radio')jobs.push(searchRadio(q));
+ const settled=await Promise.allSettled(jobs);
+ currentResults=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ const errors=settled.filter(x=>x.status==='rejected').length;
+ renderResults(currentResults);
+ $('resultCount').textContent=currentResults.length+' RESULTS'+(errors?' · '+errors+' SOURCE(S) UNAVAILABLE':'');
 }
-
-function playTrack(track){
- if(!track.id)return;
- const url=API+'/tracks/'+encodeURIComponent(track.id)+'/stream';
- audio.src=url;
- audio.play().then(()=>{
-  document.getElementById('playerTitle').textContent=track.title||'Unknown track';
-  document.getElementById('playerArtist').textContent=track.user?.name||'Audius artist';
-  const image=track.artwork?._480x480||track.artwork?._1000x1000||'';
-  const playerImage=document.getElementById('playerImage');
-  const playerArt=document.getElementById('playerArt');
-  if(image){
-   playerImage.src=image;
-   playerArt.classList.add('has-image');
-   playerImage.onerror=()=>playerArt.classList.remove('has-image');
-  }else{
-   playerImage.removeAttribute('src');
-   playerArt.classList.remove('has-image');
-  }
-  document.getElementById('playerStatus').textContent='AUDIUS STREAM';
- }).catch(()=>{
-  document.getElementById('playerStatus').textContent='STREAM UNAVAILABLE';
-  alert('Não foi possível reproduzir esta faixa. Pode estar indisponível ou a fonte pode estar temporariamente inacessível.');
- });
+function renderResults(items,target='results'){
+ const el=$(target);
+ if(!items.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No playable results found. Try another search or source.</div>';return;}
+ el.innerHTML=items.map((t,i)=>{
+  const fav=favorites.some(f=>f.id===t.id);
+  return `<article class="card">
+   <img class="art" src="${esc(t.art||'')}" onerror="this.style.visibility='hidden'" alt="">
+   <h3 title="${esc(t.title)}">${esc(t.title)}</h3>
+   <p title="${esc(t.artist)}">${esc(t.artist)}</p>
+   <div class="meta"><span class="source">${esc(t.source)}</span><button class="play" onclick="playTrack('${esc(t.id)}')">▶ PLAY</button></div>
+   <div class="meta" style="margin-top:10px"><button class="chip" onclick="toggleFavorite('${esc(t.id)}')">${fav?'♥ Saved':'♡ Favorite'}</button><a class="source" href="${esc(t.link)}" target="_blank" rel="noopener">SOURCE ↗</a></div>
+  </article>`;
+ }).join('');
 }
-function togglePlay(){
- if(!audio.src)return;
- if(audio.paused){
-  audio.play().catch(()=>{});
- }else audio.pause();
+function playTrack(id){
+ const t=currentResults.find(x=>x.id===id)||favorites.find(x=>x.id===id);
+ if(!t)return;
+ audio.pause();audio.src=t.stream;audio.load();
+ $('playerTitle').textContent=t.title;$('playerArtist').textContent=t.artist+' · '+t.source;
+ $('playerArt').src=t.art||'';
+ $('playerStatus').textContent='LOADING...';
+ audio.play().then(()=>$('playerStatus').textContent='PLAYING').catch(()=>$('playerStatus').textContent='PLAY ERROR');
 }
-audio.addEventListener('play',()=>{
- document.getElementById('playPause').textContent='Ⅱ';
- document.getElementById('playerStatus').textContent='PLAYING';
-});
-audio.addEventListener('pause',()=>{
- document.getElementById('playPause').textContent='▶';
- if(audio.src)document.getElementById('playerStatus').textContent='PAUSED';
-});
-audio.addEventListener('ended',()=>{
- document.getElementById('playPause').textContent='▶';
- document.getElementById('playerStatus').textContent='ENDED';
-});
-audio.addEventListener('error',()=>{
- document.getElementById('playerStatus').textContent='STREAM ERROR';
-});
-
-function showFavorites(){
- document.getElementById('discovery').style.display='none';
- document.getElementById('resultTitle').textContent='YOUR COLLECTION';
- document.getElementById('resultCount').textContent=favorites.length+' SAVED TRACKS';
- if(!favorites.length){
-  results.innerHTML='<div class="empty">YOUR COLLECTION IS EMPTY.<br>SAVE TRACKS TO FIND THEM HERE.</div>';
-  return;
- }
- const saved=favorites.map(f=>({...f.track,source:f.source,id:f.id}));
- renderTracks(saved);
+audio.addEventListener('playing',()=>$('playerStatus').textContent='PLAYING');
+audio.addEventListener('waiting',()=>$('playerStatus').textContent='BUFFERING');
+audio.addEventListener('error',()=>$('playerStatus').textContent='STREAM UNAVAILABLE');
+audio.addEventListener('pause',()=>{if(audio.src)$('playerStatus').textContent='PAUSED';});
+function toggleFavorite(id){
+ const t=currentResults.find(x=>x.id===id)||favorites.find(x=>x.id===id);
+ if(!t)return;
+ const i=favorites.findIndex(x=>x.id===id);
+ if(i>=0)favorites.splice(i,1);else favorites.push(t);
+ localStorage.setItem('sonoraFavorites',JSON.stringify(favorites));
+ renderResults(currentResults);
+ if(!$('favoritesPage').classList.contains('hidden'))renderFavorites();
 }
+function renderFavorites(){renderResults(favorites,'favoriteResults');}
 </script>
 </body>
 </html>

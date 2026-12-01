@@ -65,7 +65,7 @@ async function soundcloud(q) {
   return normalize('SoundCloud',(data.collection||[]).map(t=>({
     id:'sc-'+(t.urn||t.id),title:t.title,artist:t.user?.username||'',
     art:t.artwork_url||t.user?.avatar_url||'',stream:'',
-    link:t.permalink_url||'https://soundcloud.com',playable:false
+    link:t.permalink_url||'https://soundcloud.com',playable:!!t.permalink_url,playbackType:'soundcloud-widget'
   })));
 }
 const providers=[

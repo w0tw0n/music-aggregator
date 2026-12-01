@@ -80,14 +80,14 @@ h2{font-size:17px;margin:0}
   <div class="navlabel">YOUR COLLECTION</div>
   <button class="nav" onclick="showPage('favorites',this)">♡ Favorites</button>
   <div class="navlabel">SOURCES</div>
-  <button class="nav" onclick="setSource('all')">● All streaming sources</button>
-  <div class="sidebox"><b style="color:var(--green)">SONORA / 005</b><br>Independent sounds.<br>No accounts. No subscriptions.<br>No downloads.</div>
+  <button class="nav" onclick="setSource('all')">● Open streaming sources</button>
+  <div class="sidebox"><b style="color:var(--green)">SONORA / 005</b><br>Independent sounds.<br>No visitor accounts.<br>No subscriptions.<br>No downloads.</div>
 </aside>
 <main>
   <div class="top"><span>AN OPEN MUSIC EXPERIENCE</span><span class="status">● SYSTEM / 005</span></div>
   <div class="eyebrow">INDEPENDENT MUSIC / GLOBAL SOUNDS</div>
   <h1>OUTSIDE<br>THE <span>MAINSTREAM.</span></h1>
-  <p class="intro">Discover independent artists, forgotten recordings, underground sounds and online radio. Search multiple open music sources from one place.</p>
+  <p class="intro">Discover independent artists, forgotten recordings, underground sounds and online radio. Search YouTube, Internet Archive and live radio from one place.</p>
   <section id="discoveryHome" class="discovery">
     <div class="sectionhead"><h2>DISCOVERY / FIND YOUR NEXT SOUND</h2><small>OPEN MUSIC WEB</small></div>
     <div class="discovery-grid">
@@ -110,8 +110,12 @@ h2{font-size:17px;margin:0}
         <div class="discovery-actions"><button class="discovery-pill" onclick="clearRecentSearches()">CLEAR HISTORY</button></div>
       </div>
       <div class="discovery-panel">
-        <h3>ARTISTS FROM YOUR RESULTS</h3>
-        <div id="relatedArtists" class="pill-list"><span class="discovery-muted">Pesquisa um artista ou género para descobrir nomes relacionados com os resultados encontrados.</span></div>
+        <h3>NAMES FOUND — BY SOURCE</h3>
+        <div class="discovery-muted" style="margin-bottom:10px">Canais e criadores são identificados separadamente; não são automaticamente classificados como artistas.</div>
+        <div class="discovery-muted" style="margin:12px 0 5px">YOUTUBE CHANNELS</div>
+        <div id="youtubeChannels" class="pill-list"><span class="discovery-muted">Ainda sem canais YouTube.</span></div>
+        <div class="discovery-muted" style="margin:12px 0 5px">INTERNET ARCHIVE CREATORS</div>
+        <div id="archiveCreators" class="pill-list"><span class="discovery-muted">Ainda sem metadados de criador.</span></div>
       </div>
     </div>
   </section>
@@ -121,7 +125,6 @@ h2{font-size:17px;margin:0}
   </div>
   <div class="filters">
     <button class="chip active" onclick="setSource('all',this)">ALL SOURCES</button>
-    <button class="chip" onclick="setSource('Audius',this)">AUDIUS</button>
     <button class="chip" onclick="setSource('Archive',this)">INTERNET ARCHIVE</button>
     <button class="chip" onclick="setSource('Radio',this)">RADIO</button>
     <button class="chip" onclick="setSource('YouTube',this)">YOUTUBE</button>
@@ -131,7 +134,7 @@ h2{font-size:17px;margin:0}
     <div id="results" class="grid">
       <div class="empty" style="grid-column:1/-1">Search for an artist, track or recording to explore the open music web.</div>
     </div>
-    <p class="note">Audius and Internet Archive provide searchable audio. Radio Browser provides live radio streams. YouTube plays through its official embedded player. Archive recordings may have different rights and usage conditions; check the item's rights information.</p>
+    <p class="note">Internet Archive provides searchable audio, Radio Browser provides live radio streams, and YouTube plays through its official embedded player. Archive recordings may have different rights and usage conditions; check the item's rights information.</p>
   </div>
   <div id="favoritesPage" class="hidden">
     <div class="sectionhead"><h2>YOUR FAVORITES</h2><small>STORED IN THIS BROWSER</small></div>
@@ -147,7 +150,6 @@ h2{font-size:17px;margin:0}
   <iframe id="youtubeFrame" class="hidden" title="YouTube player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 <script>
-const AUDIUS='https://api.audius.co/v1';
 let sourceFilter='all',currentResults=[],favorites=JSON.parse(localStorage.getItem('sonoraFavorites')||'[]');
 let recentSearches=JSON.parse(localStorage.getItem('sonoraRecentSearches')||'[]');
 const audio=document.getElementById('mainAudio');
@@ -180,11 +182,38 @@ function clearRecentSearches(){
  localStorage.removeItem('sonoraRecentSearches');
  renderRecentSearches();
 }
-function renderRelatedArtists(items){
- const el=$('relatedArtists');
- if(!el)return;
- const names=[...new Set(items.map(x=>x.artist).filter(Boolean).filter(x=>!['Unknown artist','Internet Archive'].includes(x)))].slice(0,12);
- el.innerHTML=names.length?names.map(name=>`<button class="discovery-pill" onclick="quickSearch('${esc(name).replace(/\\'/g,"\\\\'")}')">${esc(name)}</button>`).join(''):'<span class="discovery-muted">Não foram encontrados nomes de artistas nesta pesquisa.</span>';
+function renderNamesBySource(items){
+ const groups=[
+  {id:'youtubeChannels',source:'YouTube',field:'channel',empty:'Nenhum canal YouTube encontrado.'},
+  {id:'archiveCreators',source:'Archive',field:'creator',empty:'Nenhum criador indicado nos metadados do Archive.'}
+ ];
+ groups.forEach(group=>{
+  const el=$(group.id);
+  if(!el)return;
+  const names=[...new Set(items
+   .filter(item=>item.source===group.source)
+   .map(item=>item[group.field])
+   .filter(name=>typeof name==='string' && name.trim())
+   .map(name=>name.trim())
+   .filter(name=>!['Unknown artist','Internet Archive'].includes(name))
+  )].slice(0,10);
+  el.replaceChildren();
+  if(!names.length){
+   const note=document.createElement('span');
+   note.className='discovery-muted';
+   note.textContent=group.empty;
+   el.appendChild(note);
+   return;
+  }
+  names.forEach(name=>{
+   const button=document.createElement('button');
+   button.className='discovery-pill';
+   button.type='button';
+   button.textContent=name;
+   button.addEventListener('click',()=>quickSearch(name));
+   el.appendChild(button);
+  });
+ });
 }
 function showPage(p,button){
  $('discoverPage').classList.toggle('hidden',p==='favorites');
@@ -197,17 +226,6 @@ async function json(url){
  const r=await fetch(url);
  if(!r.ok)throw new Error('HTTP '+r.status);
  return r.json();
-}
-async function searchAudius(q){
- const u=new URL(AUDIUS+'/tracks/search');
- u.searchParams.set('query',q);u.searchParams.set('limit','24');
- const j=await json(u);
- return (j.data||[]).map(t=>({
-  id:'aud-'+t.id,source:'Audius',title:t.title,artist:t.user?.name||'Unknown artist',
-  art:(t.artwork && (t.artwork['150x150'] || t.artwork['480x480'])) || '',
-  stream:AUDIUS+'/tracks/'+encodeURIComponent(t.id)+'/stream',
-  link:'https://audius.co'+(t.permalink||''),raw:t
- }));
 }
 async function searchArchive(q){
  const u=new URL('https://archive.org/advancedsearch.php');
@@ -223,7 +241,7 @@ async function searchArchive(q){
    const f=files.find(x=>x.name&&/\.(mp3|ogg|oga)$/i.test(x.name)&&!x.source?.includes('derivative'));
    if(!f)return null;
    return {id:'ia-'+d.identifier+'-'+f.name,source:'Archive',title:d.title||f.title||d.identifier,
-    artist:d.creator||'Internet Archive',art:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),
+    creator:d.creator||'',artist:d.creator||'Internet Archive',art:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),
     stream:'https://archive.org/download/'+encodeURIComponent(d.identifier)+'/'+f.name.split('/').map(encodeURIComponent).join('/'),
     link:'https://archive.org/details/'+encodeURIComponent(d.identifier),duration:0};
   }catch(e){return null;}
@@ -250,7 +268,7 @@ async function searchRadio(q){
 async function searchYouTube(q){
  const data=await json('/api/youtube?q='+encodeURIComponent(q));
  return (data.results||[]).filter(v=>v.id).map(v=>({
-  id:'yt-'+v.id,videoId:v.id,source:'YouTube',title:v.title,artist:v.artist,
+  id:'yt-'+v.id,videoId:v.id,source:'YouTube',title:v.title,channel:v.artist,artist:v.artist,
   art:v.thumbnail||'',link:'https://www.youtube.com/watch?v='+encodeURIComponent(v.id)
  }));
 }
@@ -262,7 +280,6 @@ async function searchAll(){
  $('resultCount').textContent='SEARCHING...';
  $('results').innerHTML='<div class="empty" style="grid-column:1/-1">Searching music sources...</div>';
  const jobs=[];
- if(sourceFilter==='all'||sourceFilter==='Audius')jobs.push(searchAudius(q));
  if(sourceFilter==='all'||sourceFilter==='Archive')jobs.push(searchArchive(q));
  if(sourceFilter==='all'||sourceFilter==='Radio')jobs.push(searchRadio(q));
  if(sourceFilter==='all'||sourceFilter==='YouTube')jobs.push(searchYouTube(q));
@@ -270,7 +287,7 @@ async function searchAll(){
  currentResults=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
  const errors=settled.filter(x=>x.status==='rejected').length;
  renderResults(currentResults);
- renderRelatedArtists(currentResults);
+ renderNamesBySource(currentResults);
  $('resultCount').textContent=currentResults.length+' RESULTS'+(errors?' · '+errors+' SOURCE(S) UNAVAILABLE':'');
 }
 function renderResults(items,target='results'){
@@ -281,7 +298,7 @@ function renderResults(items,target='results'){
   return `<article class="card">
    <img class="art" src="${esc(t.art||'')}" onerror="this.style.visibility='hidden'" alt="">
    <h3 title="${esc(t.title)}">${esc(t.title)}</h3>
-   <p title="${esc(t.artist)}">${esc(t.artist)}</p>
+   <p title="${esc(t.artist||t.channel||t.creator||"") }">${esc(t.artist||t.channel||t.creator||"")}</p>
    <div class="meta"><span class="source">${esc(t.source)}</span><button class="play" onclick="playTrack('${esc(t.id)}')">▶ PLAY</button></div>
    <div class="meta" style="margin-top:10px"><button class="chip" onclick="toggleFavorite('${esc(t.id)}')">${fav?'♥ Saved':'♡ Favorite'}</button><a class="source" href="${esc(t.link)}" target="_blank" rel="noopener">SOURCE ↗</a></div>
   </article>`;
